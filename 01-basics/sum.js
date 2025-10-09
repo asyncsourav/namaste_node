@@ -6,4 +6,6 @@ function calculateSum(a, b) {
     console.log(sum)
 }
 
-module.exports = { calculateSum }
+const name = 'sourav'
+
+module.exports = { name, calculateSum } 

@@ -12,6 +12,7 @@ const b = 20
 // console.log(naming)
 // console.log(a + b)
 sum.calculateSum(a, b)
+console.log(sum.name)
 
 
 // console.log(global) // inbuilt function of node.js
