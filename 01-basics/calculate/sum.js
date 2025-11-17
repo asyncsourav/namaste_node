@@ -3,7 +3,7 @@
 function calculateSum(a, b) {
     const sum = a + b
 
-    console.log(sum)
+    console.log(`The sum of two numbers is ${sum}`)
 }
 
 const name = 'sourav'
