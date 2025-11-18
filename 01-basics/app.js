@@ -8,6 +8,7 @@ const data = require('./data.json')
 const a = 10
 const b = 20
 
+
 // console.log(a + b)
 calculateSum(a, b)
 console.log(`This file is made by ${name}`)
