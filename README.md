@@ -1,13 +1,6 @@
-# Namaste Node.js Revision 🚀
-
-![Node.js](https://img.shields.io/badge/Node.js-v20-green)
-![GitHub repo size](https://img.shields.io/github/repo-size/your-username/namste_node)
-![Last Commit](https://img.shields.io/github/last-commit/your-username/namste_node)
-![Language](https://img.shields.io/badge/Language-JavaScript-yellow)
-![Status](https://img.shields.io/badge/Status-In%20Progress-blue)
+# Namaste Node.js 🚀
 
 ---
-
 
 ## Overview
 This repository is dedicated to my **revision and practice of Node.js concepts** using the **Namaste Node.js course**.  
