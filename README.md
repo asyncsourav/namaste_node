@@ -1,4 +1,4 @@
-# Namaste Node.js Revision 🚀
+# Namaste Node.js 🚀
 
 ---
 
