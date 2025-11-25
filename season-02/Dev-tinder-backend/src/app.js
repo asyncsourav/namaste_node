@@ -10,7 +10,7 @@ const port = 5000;
 
 
 
-// routing the server 
+// routing the server (request handlers)
 app.use("/", (req, res) => {
     res.status(200);
     res.send(`Hello from the server side....`);
@@ -29,6 +29,6 @@ app.use("/hello", (req, res) => {
 
 
 // starting the server
-app.listen(port, ()=> {
+app.listen(port, () => {
     console.log(`Server started at port ${port}....`)
 });
