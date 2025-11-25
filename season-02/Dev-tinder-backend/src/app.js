@@ -18,7 +18,7 @@ app.use("/", (req, res) => {
 
 app.use("/test", (req, res) => {
     res.status(200);
-    res.send("Hello from the server test side");
+    res.send("Hello from the server test side...");
 });
 
 app.use("/hello", (req, res) => {
