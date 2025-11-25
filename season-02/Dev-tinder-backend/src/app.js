@@ -3,9 +3,11 @@
 const express = require("express");
 
 
+
 // creating a server 
 const app = express();
 const port = 5000;
+
 
 
 // routing the server 
@@ -23,6 +25,7 @@ app.use("/hello", (req, res) => {
     res.status(200);
     res.send("Hello what are you doing???");
 });
+
 
 
 // starting the server
