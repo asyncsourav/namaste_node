@@ -8,10 +8,20 @@ const app = express();
 const port = 5000;
 
 
-// routing the server
+// routing the server 
 app.use("/", (req, res) => {
     res.status(200);
     res.send(`Hello from the server side....`);
+});
+
+app.use("/test", (req, res) => {
+    res.status(200);
+    res.send("Hello from the server test side");
+});
+
+app.use("/hello", (req, res) => {
+    res.status(200);
+    res.send("Hello what are you doing???");
 });
 
 
