@@ -16,10 +16,21 @@ app.get("/home", (req, res) => {
     res.send(`Hello from the server side....`);
 });
 
-app.use("/test", (req, res) => {
-    res.status(200);
-    res.send("Testing the server...");
-});
+app.use("/test", 
+    (req, res, next) => {
+        res.status(200);
+        console.log("Sending the response 1....");
+        res.send("Response 1....");
+        next();
+    },
+    (req, res, next) => {
+        res.status(200);
+        console.log("Sending the response 2....");
+        return;
+        res.send("Response 2...."); 
+        next();
+    }
+);
 
 app.get("/user", (req, res) => {
     res.status(200);
