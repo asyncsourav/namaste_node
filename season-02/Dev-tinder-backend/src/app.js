@@ -1,6 +1,7 @@
 
 // importing the required modules 
 const express = require("express");
+const { adminAuth } = require("./middlewares/auth");
 
 
 
@@ -11,19 +12,7 @@ const port = 5000;
 
 
 // Authorization of the user as admin or not
-app.use("/admin", (req, res, next) => {
-    console.log("Admin auth is getting checked....");
-    const token = "xyznwcue7q4c";
-    const isAuthorized = (token === "xyz");
-
-    if (!isAuthorized) {
-        res.status(401).send("unAuthorized requests from user...");
-        console.log("user not an authenticated admin...");
-    } else {
-        console.log("Authentication successful...");
-        next();
-    }
-});
+app.use("/admin", adminAuth);
 
 
 
