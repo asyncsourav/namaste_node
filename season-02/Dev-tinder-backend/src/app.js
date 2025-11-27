@@ -11,11 +11,13 @@ const port = 5000;
 
 
 // routing the server (request handlers)
-app.get("/home", (req, res) => {
-    res.status(200);
-    res.send(`Hello from the server side....`);
+app.get("/admin/getalldata", (req, res, next) => {
+    res.status(200).send("all data sent successfully...");
 });
 
+app.get("/admin/deletealluser", (req, res, next) => {
+    res.status(200).send("Deleted all users successfully....");
+});
 
 app.get("/user/:id", (req, res) => {
     if (req.params.id == 1) {
