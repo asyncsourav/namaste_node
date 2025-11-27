@@ -2,6 +2,7 @@
 // importing the required modules 
 const express = require("express");
 const { adminAuth } = require("./middlewares/auth");
+const { userAuth } = require("./middlewares/auth");
 
 
 
@@ -13,6 +14,7 @@ const port = 5000;
 
 // Authorization of the user as admin or not
 app.use("/admin", adminAuth);
+app.use("/user", userAuth)
 
 
 
