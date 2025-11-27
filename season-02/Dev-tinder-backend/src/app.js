@@ -18,12 +18,15 @@ app.get("/home", (req, res) => {
 
 app.use("/test", (req, res) => {
     res.status(200);
-    res.send("Hello from the server test side...");
+    res.send("Testing the server...");
 });
 
-app.use("/hello", (req, res) => {
+app.get("/user", (req, res) => {
     res.status(200);
-    res.send("Hello what are you doing???");
+    res.send({
+        name: "Sourav Kumar",
+        Branch: "CSE",
+    });
 });
 
 
