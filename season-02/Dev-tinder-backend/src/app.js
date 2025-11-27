@@ -11,7 +11,7 @@ const port = 5000;
 
 
 // routing the server (request handlers)
-app.use("/", (req, res) => {
+app.use("/home", (req, res) => {
     res.status(200);
     res.send(`Hello from the server side....`);
 });
