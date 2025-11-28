@@ -52,7 +52,7 @@ app.get("/user", async (req, res, next) => {
             console.log(`User(s) with emailID ${emailID} fetched successfully...`);
         } else {
             res.status(404);
-            res.json({ message: "User not found",  });
+            res.json({ message: "User not found"  });
             console.log(`User with emailID ${emailID} not found...`);
         }
     } catch (error) {
