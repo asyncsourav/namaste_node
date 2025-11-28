@@ -1,6 +1,7 @@
 
 // importing the required modules 
 const express = require("express");
+const db = require("./config/database");
 const { adminAuth } = require("./middlewares/auth");
 const { userAuth } = require("./middlewares/auth");
 
