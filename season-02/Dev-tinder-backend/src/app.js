@@ -61,6 +61,7 @@ app.get("/user", async (req, res, next) => {
     }
 });
 
+
 // Feed API - GET /feed - to get the list of all users from the database
 app.get("/feed", async (req, res, next) => {
     try {
