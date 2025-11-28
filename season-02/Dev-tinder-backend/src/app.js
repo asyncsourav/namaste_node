@@ -45,14 +45,14 @@ app.post("/signup", async (req, res, next) => {
 app.get("/user", async (req, res, next) => {
     const emailID = req.body.emailID;
     try {
-        const user = await User.findOne({ emailID: emailID });
+        const user = await User.find({ emailID: emailID });
         if (user) {
             res.status(200);
             res.json({ message: "User fetched successfully", user });
-            console.log(`User with emailID ${emailID} fetched successfully...`);
+            console.log(`User(s) with emailID ${emailID} fetched successfully...`);
         } else {
             res.status(404);
-            res.json({ message: "User not found" });
+            res.json({ message: "User not found",  });
             console.log(`User with emailID ${emailID} not found...`);
         }
     } catch (error) {
@@ -61,7 +61,18 @@ app.get("/user", async (req, res, next) => {
     }
 });
 
-
+// Feed API - GET /feed - to get the list of all users from the database
+app.get("/feed", async (req, res, next) => {
+    try {
+        const users = await User.find({});
+        res.status(200);
+        res.json({ message: "User feed fetched successfully", users });
+        console.log("User feed fetched successfully...");
+    } catch (error) {
+        res.status(500);
+        res.json({ message: "Error fetching user feed", error });
+    }
+});
 
 
 
