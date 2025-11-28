@@ -25,10 +25,15 @@ app.post("/signup", async (req, res, next) => {
         gender: "male",
     });
     // saving the user to the database
-    await user.save();
-    res.status(201);
-    res.json({ message: "User signed up successfully", user });
-    console.log(`User ${user.firstName} ${user.lastName} signed up successfully...`);
+    try {
+        await user.save();
+        res.status(201);
+        res.json({ message: "User signed up successfully", user });
+        console.log(`User ${user.firstName} ${user.lastName} signed up successfully...`);
+    } catch (error) {
+        res.status(500);
+        res.json({ message: "Error signing up user", error });
+    }
 })
 
 // starting the server when database is connected
