@@ -41,6 +41,25 @@ app.post("/signup", async (req, res, next) => {
     }
 });
 
+// Feed API - GET /feed - to get the list of all users from the database
+app.get("/feed", async (req, res, next) => {
+    try {
+        const users = await User.find({});
+        if (users.length > 0) {
+            res.status(200);
+            res.json({ message: "User feed fetched successfully", users });
+            console.log("User feed fetched successfully...");
+        } else {
+            res.status(404);
+            res.json({ message: "No users found in the feed" });
+            console.log("No users found in the feed...");
+        }
+    } catch (error) {
+        res.status(500);
+        res.json({ message: "Error fetching user feed", error });
+    }
+});
+
 // Get user by emailID  
 app.get("/user", async (req, res, next) => {
     const emailID = req.body.emailID;
@@ -61,22 +80,23 @@ app.get("/user", async (req, res, next) => {
     }
 });
 
-// Feed API - GET /feed - to get the list of all users from the database
-app.get("/feed", async (req, res, next) => {
+// delete user by ID
+app.delete("/user", async (req, res, next) => {
+    const userId = req.body.userId;
     try {
-        const users = await User.find({});
-        if (users.length > 0) {
+        const result = await User.deleteOne({ _id: userId });
+        if (result.deletedCount === 1) {
             res.status(200);
-            res.json({ message: "User feed fetched successfully", users });
-            console.log("User feed fetched successfully...");
+            res.json({ message: "User deleted successfully" });
+            console.log(`User with ID ${userId} deleted successfully...`);
         } else {
             res.status(404);
-            res.json({ message: "No users found in the feed" });
-            console.log("No users found in the feed...");
+            res.json({ message: "User not found" });
+            console.log(`User with ID ${userId} not found...`);
         }
     } catch (error) {
-        res.status(500);
-        res.json({ message: "Error fetching user feed", error });
+        res.status(400);
+        res.json({ message: "Error fetching user", error });
     }
 });
 
