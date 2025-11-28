@@ -1,5 +1,5 @@
 
-// importing the required modules 
+// importing the required modules
 const express = require("express");
 const { connectDB } = require("./config/database");
 const { adminAuth } = require("./middlewares/auth");
@@ -7,7 +7,7 @@ const { userAuth } = require("./middlewares/auth");
 
 
 
-// creating a server 
+// creating a server
 const app = express();
 const port = 5000;
 
@@ -15,7 +15,7 @@ const port = 5000;
 
 // Authorization of the user as admin or not
 app.use("/admin", adminAuth);
-app.use("/user", userAuth)
+app.use("/user", userAuth);
 
 
 
@@ -51,4 +51,3 @@ connectDB()
     .catch((err) => {
         console.error("Database cannot be connected...!!");
     });
-
