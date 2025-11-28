@@ -4,41 +4,32 @@ const express = require("express");
 const { connectDB } = require("./config/database");
 const { adminAuth } = require("./middlewares/auth");
 const { userAuth } = require("./middlewares/auth");
-
-
+const { User } = require("./models/user");
 
 // creating a server
 const app = express();
 const port = 5000;
 
-
-
 // Authorization of the user as admin or not
 app.use("/admin", adminAuth);
 app.use("/user", userAuth);
 
-
-
 // routing the server (request handlers)
-app.get("/admin/getalldata", (req, res, next) => {
-    res.status(200).send("all data sent successfully...");
-});
-
-app.get("/admin/deletealluser", (req, res, next) => {
-    res.status(200).send("Deleted all users successfully....");
-});
-
-app.get("/user/:id", (req, res) => {
-    if (req.params.id == 1) {
-        res.status(200);
-        res.send({
-            name: "Sourav Kumar",
-            Branch: "CSE",
-        });
-    }
-});
-
-
+app.post("/signup", async (req, res, next) => {
+    // creating a new instance of User model
+    const user = new User({
+        firstName: "Sonam",
+        lastName: "Kumari",
+        emailID: "someonenotsospecial@gmil.com",
+        age: 19,
+        gender: "male",
+    });
+    // saving the user to the database
+    await user.save();
+    res.status(201);
+    res.json({ message: "User signed up successfully", user });
+    console.log(`User ${user.firstName} ${user.lastName} signed up successfully...`);
+})
 
 // starting the server when database is connected
 connectDB()
