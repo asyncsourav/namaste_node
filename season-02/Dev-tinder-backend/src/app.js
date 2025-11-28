@@ -15,6 +15,9 @@ app.use("/admin", adminAuth);
 app.use("/user", userAuth);
 app.use(express.json()); // middleware to parse JSON request body
 
+
+
+
 // routing the server (request handlers)
 app.post("/signup", async (req, res, next) => {
     // creating a new instance of User model
@@ -36,7 +39,31 @@ app.post("/signup", async (req, res, next) => {
         res.status(500);
         res.json({ message: "Error signing up user", error });
     }
-})
+});
+
+// Get user by emailID  
+app.get("/user", async (req, res, next) => {
+    const emailID = req.body.emailID;
+    try {
+        const user = await User.findOne({ emailID: emailID });
+        if (user) {
+            res.status(200);
+            res.json({ message: "User fetched successfully", user });
+            console.log(`User with emailID ${emailID} fetched successfully...`);
+        } else {
+            res.status(404);
+            res.json({ message: "User not found" });
+            console.log(`User with emailID ${emailID} not found...`);
+        }
+    } catch (error) {
+        res.status(500);
+        res.json({ message: "Error fetching user", error });
+    }
+});
+
+
+
+
 
 // starting the server when database is connected
 connectDB()
