@@ -13,6 +13,9 @@ const userSchema = new mongoose.Schema({
     emailID: {
         type: String,
     },
+    password: {
+        type: String,
+    },
     age: {
         type: Number,
     },
