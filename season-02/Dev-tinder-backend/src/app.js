@@ -1,7 +1,7 @@
 
 // importing the required modules 
 const express = require("express");
-const db = require("./config/database");
+const { connectDB } = require("./config/database");
 const { adminAuth } = require("./middlewares/auth");
 const { userAuth } = require("./middlewares/auth");
 
@@ -40,7 +40,15 @@ app.get("/user/:id", (req, res) => {
 
 
 
-// starting the server
-app.listen(port, () => {
-    console.log(`Server started at port ${port}....`)
-});
+// starting the server when database is connected
+connectDB()
+    .then(() => {
+        console.log("Database connection established...");
+        app.listen(port, () => {
+            console.log(`Server started at port ${port}....`);
+        });
+    })
+    .catch((err) => {
+        console.error("Database cannot be connected...!!");
+    });
+
