@@ -21,3 +21,10 @@ const userSchema = new mongoose.Schema({
     }
 });
 
+// creating user models 
+const User = mongoose.model("User", userSchema);
+
+// exporting the model 
+module.exports = {
+    User,
+}
