@@ -104,6 +104,18 @@ app.delete("/user", async (req, res, next) => {
 app.patch ("/user", async (req, res, next) => {
     const userId = req.body.userId;
     const updateData = req.body;
+
+    // allowed updates check
+    const ALLOWED_UPDATES = [ "userId", "photoUrl", "about", "skills", "gender", "age" ];
+    const isUpdateAllowed = Object.keys(updateData).every((update) =>
+        ALLOWED_UPDATES.includes(update)
+    );
+    if (!isUpdateAllowed) {
+        res.status(400);
+        res.json({ message: "Invalid updates! Only photoUrl, about, skills, gender, age can be updated." });
+        return;
+    }
+    // updating the user
     try {
         await User.updateOne({ _id: userId }, updateData, { runValidators: true });;
         res.status(200);
