@@ -20,6 +20,16 @@ app.use(express.json()); // middleware to parse JSON request body
 
 // routing the server (request handlers)
 app.post("/signup", async (req, res, next) => {
+    // allowed fields check
+    const ALLOWED_FIELDS = [ "firstName", "lastName", "emailID", "password", "age", "gender", "photoUrl", "about", "skills" ];
+    const isValidOperation = Object.keys(req.body).every((field) =>
+        ALLOWED_FIELDS.includes(field)
+    );
+    if (!isValidOperation) {
+        res.status(400);
+        res.json({ message: "Invalid fields in request body!" });
+        return;
+    }
     // creating a new instance of User model
     const user = new User({
         firstName: req.body.firstName || "", 
