@@ -1,5 +1,6 @@
 
 const mongoose = require("mongoose");
+const validator =  require("validator");
 
 
 // we first create a user Schema that what would be inside the user part 
@@ -18,6 +19,11 @@ const userSchema = new mongoose.Schema({
         trim: true,
         required: true,
         unique: true,
+        validate(value) {
+            if (!validator.isEmail(value)) {
+                throw new Error("Invalid email ID");
+            }
+        }
     },
     password: {
         type: String,
