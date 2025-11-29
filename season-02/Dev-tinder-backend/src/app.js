@@ -114,12 +114,12 @@ app.delete("/user", async (req, res, next) => {
 });
 
 // update user by ID
-app.patch ("/user", async (req, res, next) => {
-    const userId = req.body.userId;
+app.patch ("/user/:userId", async (req, res, next) => {
+    const userId = req.params?.userId;
     const updateData = req.body;
 
     // allowed updates check
-    const ALLOWED_UPDATES = [ "userId", "photoUrl", "about", "skills", "gender", "age" ];
+    const ALLOWED_UPDATES = [ "photoUrl", "about", "skills", "gender", "age" ];
     const isUpdateAllowed = Object.keys(updateData).every((update) =>
         ALLOWED_UPDATES.includes(update)
     );
