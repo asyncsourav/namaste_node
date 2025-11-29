@@ -105,13 +105,13 @@ app.patch ("/user", async (req, res, next) => {
     const userId = req.body.userId;
     const updateData = req.body;
     try {
-        await User.updateOne({ _id: userId }, updateData );
+        await User.updateOne({ _id: userId }, updateData, { runValidators: true });;
         res.status(200);
         res.json({ message: "User updated successfully", updateData });
         console.log(`User with ID ${userId} updated successfully...`);
     } catch (error) {
         res.status(400);
-        res.json({ message: "Error updating user", error });
+        res.json({ message: "Error updating user"+ error.message });
     }
 });
 

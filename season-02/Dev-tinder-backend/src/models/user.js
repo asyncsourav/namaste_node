@@ -25,9 +25,16 @@ const userSchema = new mongoose.Schema({
     },
     age: {
         type: Number,
+        min: 18,
     },
     gender: {
         type: String,
+        validate(value) {
+            const allowedGenders = ["male", "female", "other"];
+            if (value && !allowedGenders.includes(value.toLowerCase())) {
+                throw new Error("Gender must be either male, female, or other");
+            }
+        }
     },
     photoUrl: {
         type: String,
