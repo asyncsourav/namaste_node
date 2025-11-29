@@ -47,6 +47,9 @@ const userSchema = new mongoose.Schema({
     skills: {
         type: [String],
     },
+},
+{
+    timestamps: true, // record createdAt time and updatedAt time fields
 });
 
 // creating user models 
