@@ -28,6 +28,9 @@ app.post("/signup", async (req, res, next) => {
         password: req.body.password || "",
         age: req.body.age || 0,
         gender: req.body.gender || "",
+        photoUrl: req.body.photoUrl || "",
+        about: req.body.about || "",
+        skills: req.body.skills || [],
     });
     // saving the user to the database
     try {
