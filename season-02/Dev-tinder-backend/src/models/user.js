@@ -45,6 +45,11 @@ const userSchema = new mongoose.Schema({
     photoUrl: {
         type: String,
         default: "https://www.pngall.com/wp-content/uploads/5/Profile-PNG-File.png",
+        validate(value) {
+            if (value && !validator.isURL(value)) {
+                throw new Error("Invalid URL for photoUrl");
+            }
+        }
     },
     about: {
         type: String,
