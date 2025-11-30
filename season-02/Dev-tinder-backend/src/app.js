@@ -187,5 +187,5 @@ connectDB()
         });
     })
     .catch((err) => {
-        console.error("Database cannot be connected...!!");
+        console.error({ message: "Error connecting to the database", error: err });
     });
