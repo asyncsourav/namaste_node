@@ -6,6 +6,7 @@ const { adminAuth } = require("./middlewares/auth");
 const { userAuth } = require("./middlewares/auth");
 const { User } = require("./models/user");
 const { validateSignupData } = require("./utils/validation");
+const bcrypt = require("bcrypt");
 
 // creating a server
 const app = express();
@@ -26,9 +27,10 @@ app.post("/signup", async (req, res, next) => {
     if (!validateSignupData(req, res)) {
         return;
     }
-
     // encryt the password before saving to the database
-    
+    const { password } = req.body;
+    const passwordhash = await bcrypt.hash(password, 10);
+    req.body.password = passwordhash;
 
     // creating a new instance of User model
     const user = new User({
