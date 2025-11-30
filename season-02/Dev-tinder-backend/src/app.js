@@ -158,7 +158,7 @@ app.get("/profile", userAuth, async (req, res, next) => {
         res.json({ message: "User profile fetched successfully", user });
     } catch (error) {
         res.status(500);
-        res.json({ message: "Error fetching user profile", error });
+        res.json({ message: "Error fetching user profile" });
     }
 });
 
