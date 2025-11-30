@@ -32,5 +32,24 @@ requestsRouter.post("/send/interested/:userId", userAuth, async (req, res, next)
 
 
 
+// rejected route - POST /request/send/rejected/:userId
+requestsRouter.post("/send/rejected/:userId", userAuth, async (req, res, next) => {
+    const fromUserId = req.user._id;
+    const toUserId = req.params.userId;
+    try {
+        // Here, you would typically save the rejection request to the database
+        res.status(200);
+        res.json({ message: `Rejection request sent from user ${fromUserId} to user ${toUserId}` });
+        console.log(`Rejection request sent from user ${fromUserId} to user ${toUserId}...`);
+    } catch (error) {
+        res.status(500);
+        res.json({ message: "Error sending rejection request", error });
+    }
+});
+
+
+
+
+
 // Exporting the router
 module.exports = { requestsRouter };
