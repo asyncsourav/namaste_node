@@ -61,24 +61,7 @@ app.get("/user", async (req, res, next) => {
 
 
 // delete user by ID
-app.delete("/user", async (req, res, next) => {
-    const userId = req.body.userId;
-    try {
-        const result = await User.deleteOne({ _id: userId });
-        if (result.deletedCount === 1) {
-            res.status(200);
-            res.json({ message: "User deleted successfully" });
-            console.log(`User with ID ${userId} deleted successfully...`);
-        } else {
-            res.status(404);
-            res.json({ message: "User not found" });
-            console.log(`User with ID ${userId} not found...`);
-        }
-    } catch (error) {
-        res.status(400);
-        res.json({ message: "Error fetching user", error });
-    }
-});
+
 
 // Feed API - GET /feed - to get the list of all users from the database
 app.get("/feed", async (req, res, next) => {
@@ -103,6 +86,7 @@ app.get("/feed", async (req, res, next) => {
 
 
 // ------------------------------------ starting the server when database is connected ------------------------------------ //
+
 connectDB()
     .then(() => {
         console.log("Database connection established...");

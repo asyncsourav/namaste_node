@@ -22,6 +22,7 @@ we will create a (authRouter) for all the API under this group
 
 we will create a (profileRouter) for all the API under this group 
 - GET /profile/view
+- DELETE /profile/delete
 - PATCH /profile/edit
 - PATCH /profile/password
 
