@@ -25,4 +25,6 @@ app.get("/profile", userAuth, async (req, res, next) => {
 
 
 // Exporting the router
-module.exports = { profileRouter };
+module.exports = { 
+    profileRouter 
+};

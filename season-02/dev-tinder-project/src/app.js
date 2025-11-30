@@ -32,36 +32,7 @@ app.use(cookieParser()); // middleware to parse cookies
 
 
 // update user by ID
-app.patch ("/user/:userId", async (req, res, next) => {
-    const userId = req.params?.userId;
-    const updateData = req.body;
 
-    // encryt the password before saving to the database
-    const { password } = req.body;
-    const passwordhash = await bcrypt.hash(password, 10);
-    req.body.password = passwordhash;
-
-    // allowed updates check
-    const ALLOWED_UPDATES = [ "photoUrl", "about", "skills", "gender", "age", "password" ];
-    const isUpdateAllowed = Object.keys(updateData).every((update) =>
-        ALLOWED_UPDATES.includes(update)
-    );
-    if (!isUpdateAllowed) {
-        res.status(400);
-        res.json({ message: "Invalid updates! Only photoUrl, about, skills, gender, age can be updated." });
-        return;
-    }
-    // updating the user
-    try {
-        await User.updateOne({ _id: userId }, updateData, { runValidators: true });;
-        res.status(200);
-        res.json({ message: "User updated successfully", updateData });
-        console.log(`User with ID ${userId} updated successfully...`);
-    } catch (error) {
-        res.status(400);
-        res.json({ message: "Error updating user"+ error.message });
-    }
-});
 
 // Get user by emailID  
 app.get("/user", async (req, res, next) => {
