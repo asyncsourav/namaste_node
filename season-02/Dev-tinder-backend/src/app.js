@@ -154,18 +154,24 @@ app.post("/login", async (req, res, next) => {
 app.get("/profile", async (req, res, next) => {
     const cookies = req.cookies;
     const token = cookies.token;
-    try {
+    try { // verify the token
         const decoded = jwt.verify(token, "your_jwt_secret_key");
         const userId = decoded.userId;
-        const user = await User.findById(userId);
-        res.status(200);
-        res.json({ message: "User profile fetched successfully", user });
-        console.log(`User profile for user ID ${userId} fetched successfully...`);
-        console.log(`Your token is ${token}`);
+        try {
+            const user = await User.findById(userId); // find the user by ID
+            res.status(200);
+            res.json({ message: `User profile of ${user.firstName} ${user.lastName} fetched successfully `, user });
+            console.log(`User profile for user ${user.firstName} ${user.lastName} fetched successfully...`);
+            console.log(`Your token is ${token}`);
+        } 
+        catch (error) { // if user not found with the ID
+            res.status(500);
+            res.json({ message: `No such user found with userId ${userId}`, error });
+        }
     }
-    catch (error) {
+    catch (error) { // if token is invalid or expired
         res.status(401);
-        res.json({ message: "Unauthorized access", error });
+        res.json({ message: "Unauthorized access"});
     }
 });
 
