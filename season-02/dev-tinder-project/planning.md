@@ -1,5 +1,5 @@
 
-## Dev Tinder API lists
+# Dev Tinder API lists
 
 we are going to write the list of all the APIs that we need in order to make our dev tinder app work - these APIs will be listed and made as per the requirements of the user that could be carried on after or before logging in the app.
 
@@ -9,7 +9,7 @@ Most likely we are going to use the model view controller option that is most of
 
 ---
 
-### Creating user / login / logout
+### 1. Creating user / login / logout
 
 we will create a (authRouter) for all the API under this group 
 
@@ -19,7 +19,7 @@ we will create a (authRouter) for all the API under this group
 
 ---
 
-### view profile / edit / change pass
+### 2. view profile / edit / change pass
 
 we will create a (profileRouter) for all the API under this group 
 
@@ -29,7 +29,7 @@ we will create a (profileRouter) for all the API under this group
 
 ---
 
-### accept / reject / interested / ignore
+### 3. accept / reject / interested / ignore
 
 we will create a (connectionRequestRouter) for all the API under this group 
 
@@ -41,7 +41,7 @@ we will create a (connectionRequestRouter) for all the API under this group
 
 ---
 
-### connected people / requests recieved 
+### 4. connected people / requests recieved 
 
 we will create a (userRouter) for all the API under this group 
 
