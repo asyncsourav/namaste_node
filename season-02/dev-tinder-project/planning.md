@@ -7,13 +7,17 @@ we are going to write the list of all the APIs that we need in order to make our
 
 ### Creating user / login / logout
 
-- POST /signup
+we will create a authRouter for all the API under this group 
+
+- POST /signup 
 - POST /login
 - POST /logout
 
 ---
 
 ### view profile / edit / change pass
+
+we will create a profileRouter for all the API under this group 
 
 - GET /profile/view
 - PATCH /profile/edit
@@ -22,6 +26,8 @@ we are going to write the list of all the APIs that we need in order to make our
 ---
 
 ### accept / reject / interested / ignore
+
+we will create a connectionRequestRouter for all the API under this group 
 
 - POST /request/send/interested/:userId
 - POST /request/send/ignored/:userId
@@ -33,12 +39,11 @@ we are going to write the list of all the APIs that we need in order to make our
 
 ### connected people / requests recieved 
 
+we will create a feedRouter for all the API under this group 
+
 - GET /connections
 - GET /requests/recieved
 - GET /requests/sent
+- GET /feed
 
 ---
-
-### content feed 
-
-- GET /feed
