@@ -2,6 +2,8 @@
 // Importing required modules
 const express = require('express');
 const { userAuth } = require('../middlewares/auth');
+const { User } = require('../models/user');
+const { validateUpdateProfileData } = require('../utils/validation');
 
 
 // Creating router instance 
@@ -30,14 +32,9 @@ app.get("/view", userAuth, async (req, res, next) => {
 profileRouter.put("/edit", userAuth, async (req, res, next) => {
     const updateData = req.body;
     const userId = req.user._id;
-    // allowed updates check
-    const ALLOWED_UPDATES = [ "photoUrl", "about", "skills", "gender", "age" ];
-    const isUpdateAllowed = Object.keys(updateData).every((update) =>
-        ALLOWED_UPDATES.includes(update)
-    );
-    if (!isUpdateAllowed) {
-        res.status(400);
-        res.json({ message: "Invalid updates! Only photoUrl, about, skills, gender, age can be updated." });
+
+    // validating the update profile data
+    if (!validateUpdateProfileData(updateData, res)) {
         return;
     }
     // updating the user
@@ -83,7 +80,12 @@ profileRouter.put("/updatePassword", userAuth, async (req, res, next) => {
             res.json({ message: "Old password is incorrect" });
             return;
         }
-        user.password = newPassword;
+        // validating the new password
+        if (!validatePassword(newPassword, res)) {
+            return;
+        }
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        user.password = hashedPassword;
         await user.updateOne({ _id: user._id }, { password: user.password }, { runValidators: true });
         res.status(200);
         res.json({ message: "Password updated successfully" });

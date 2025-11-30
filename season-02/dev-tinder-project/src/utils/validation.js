@@ -73,6 +73,37 @@ const validateSignupData = (req, res) => {
     return true;
 }
 
+
+
+// validating the update profile data
+const validateUpdateProfileData = (updateData, res) => {
+    const ALLOWED_UPDATES = [ "photoUrl", "about", "skills", "gender", "age" ];
+    const isUpdateAllowed = Object.keys(updateData).every((update) =>
+         ALLOWED_UPDATES.includes(update)
+    );
+    if (!isUpdateAllowed) {
+        res.status(400);
+        res.json({ message: "Invalid updates! Only photoUrl, about, skills, gender, age can be updated." });
+        return false;
+    }
+    return true;
+}
+
+
+
+// validating the strongness of password data
+validatePassword = (password, res) => {
+    if (!validate.isStrongPassword(password)) {
+        res.status(400);
+        res.json({ message: "Password is not strong enough." });
+        return false;
+    }
+    return true;
+}
+
+
 module.exports = {
     validateSignupData,
+    validateUpdateProfileData,
+    validatePassword,
 };

@@ -24,13 +24,13 @@ we will create a (profileRouter) for all the API under this group
 - GET /profile/view
 - DELETE /profile/delete
 - PATCH /profile/edit
-- PATCH /profile/password
+- PATCH /profile/updatePassword
 
 ---
 
 ### 3. accept / reject / interested / ignore
 
-we will create a (connectionRequestRouter) for all the API under this group 
+we will create a (requestRouter) for all the API under this group 
 - POST /request/send/interested/:userId
 - POST /request/send/ignored/:userId
 - POST /request/review/accepted/:requestId
