@@ -5,6 +5,7 @@ const { connectDB } = require("./config/database");
 const { adminAuth } = require("./middlewares/auth");
 const { userAuth } = require("./middlewares/auth");
 const { User } = require("./models/user");
+const { validateSignupData } = require("./utils/validation");
 
 // creating a server
 const app = express();
@@ -20,16 +21,15 @@ app.use(express.json()); // middleware to parse JSON request body
 
 // routing the server (request handlers)
 app.post("/signup", async (req, res, next) => {
-    // allowed fields check
-    const ALLOWED_FIELDS = [ "firstName", "lastName", "emailID", "password", "age", "gender", "photoUrl", "about", "skills" ];
-    const isValidOperation = Object.keys(req.body).every((field) =>
-        ALLOWED_FIELDS.includes(field)
-    );
-    if (!isValidOperation) {
-        res.status(400);
-        res.json({ message: "Invalid fields in request body!" });
+
+    // validating the signup data
+    if (!validateSignupData(req, res)) {
         return;
     }
+
+    // encryt the password before saving to the database
+    
+
     // creating a new instance of User model
     const user = new User({
         firstName: req.body.firstName || "", 
@@ -119,7 +119,7 @@ app.patch ("/user/:userId", async (req, res, next) => {
     const updateData = req.body;
 
     // allowed updates check
-    const ALLOWED_UPDATES = [ "photoUrl", "about", "skills", "gender", "age" ];
+    const ALLOWED_UPDATES = [ "photoUrl", "about", "skills", "gender", "age", "password" ];
     const isUpdateAllowed = Object.keys(updateData).every((update) =>
         ALLOWED_UPDATES.includes(update)
     );
