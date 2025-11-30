@@ -2,6 +2,9 @@
 // Importing the required modules
 const express = require('express');
 const { userAuth } = require('../middlewares/auth');
+const { User } = require('../models/user');
+const jwt = require('jsonwebtoken');
+const cookieParser = require('cookie-parser');
 
 
 // Creating router instance

@@ -2,9 +2,11 @@
 
 // importing required modules
 const express = require('express');
-const User = require('../models/user');
+const { User } = require('../models/user');
 const { validateSignupData } = require('../utils/validation');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+
 
 
 // creating router instance 

@@ -13,7 +13,7 @@ const profileRouter = express.Router();
 
 
 // get profile of logged in user - GET /profile/view
-app.get("/view", userAuth, async (req, res, next) => {
+profileRouter.get("/view", userAuth, async (req, res, next) => {
     try {
         const user = req.user; // fetched from userAuth middleware
         res.status(200);

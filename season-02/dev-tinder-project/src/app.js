@@ -10,6 +10,10 @@ const bcrypt = require("bcrypt");
 const cookieParser = require("cookie-parser");
 const jwt = require("jsonwebtoken");
 
+const requestsRouter = require("./routes/requestsRouter").requestsRouter;
+const authRouter = require("./routes/authRouter").authRouter;
+const profileRouter = require("./routes/profileRouter").profileRouter;
+
 
 
 
@@ -28,59 +32,9 @@ app.use(cookieParser()); // middleware to parse cookies
 
 // ------------------------------------ routing the server (request handlers) ------------------------------------ //
 
-// Signup API - POST /signup - to create a new user
-
-
-// update user by ID
-
-
-// Get user by emailID  
-app.get("/user", async (req, res, next) => {
-    const emailID = req.body.emailID;
-    try {
-        const user = await User.find({ emailID: emailID });
-        if (user.length > 0) {
-            res.status(200);
-            res.json({ message: "User fetched successfully", user });
-            console.log(`User(s) with emailID ${emailID} fetched successfully...`);
-        } else {
-            res.status(404);
-            res.json({ message: "User not found"  });
-            console.log(`User with emailID ${emailID} not found...`);
-        }
-    } catch (error) {
-        res.status(500);
-        res.json({ message: "Error fetching user", error });
-    }
-});
-
-// login user by emailID and password
-
-
-// get profile of logged in user
-
-
-// delete user by ID
-
-
-// Feed API - GET /feed - to get the list of all users from the database
-app.get("/feed", async (req, res, next) => {
-    try {
-        const users = await User.find({});
-        if (users.length > 0) {
-            res.status(200);
-            res.json({ message: "User feed fetched successfully", users });
-            console.log("User feed fetched successfully...");
-        } else {
-            res.status(404);
-            res.json({ message: "No users found in the feed" });
-            console.log("No users found in the feed...");
-        }
-    } catch (error) {
-        res.status(500);
-        res.json({ message: "Error fetching user feed", error });
-    }
-});
+app.use("/auth", authRouter);
+app.use("/profile", profileRouter);
+app.use("/request", requestsRouter);
 
 
 
