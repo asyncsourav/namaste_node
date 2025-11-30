@@ -119,6 +119,11 @@ app.delete("/user", async (req, res, next) => {
 app.patch ("/user/:userId", async (req, res, next) => {
     const userId = req.params?.userId;
     const updateData = req.body;
+    
+    // encryt the password before saving to the database
+    const { password } = req.body;
+    const passwordhash = await bcrypt.hash(password, 10);
+    req.body.password = passwordhash;
 
     // allowed updates check
     const ALLOWED_UPDATES = [ "photoUrl", "about", "skills", "gender", "age", "password" ];
