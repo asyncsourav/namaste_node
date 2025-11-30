@@ -30,14 +30,6 @@ app.post("/signup", async (req, res, next) => {
         res.json({ message: "Invalid fields in request body!" });
         return;
     }
-    // check if the skills array contains more than 1 skill and less than 5 skills
-    if (req.body.skills) {
-        if (!Array.isArray(req.body.skills) || req.body.skills.length < 1 || req.body.skills.length > 5) {
-            res.status(400);
-            res.json({ message: "Skills must be an array with 1 to 5 skills." });
-            return;
-        }
-    }
     // creating a new instance of User model
     const user = new User({
         firstName: req.body.firstName || "", 
@@ -135,14 +127,6 @@ app.patch ("/user/:userId", async (req, res, next) => {
         res.status(400);
         res.json({ message: "Invalid updates! Only photoUrl, about, skills, gender, age can be updated." });
         return;
-    }
-    // check if the skills array contains more than 1 skill and less than 5 skills
-    if (updateData.skills) {
-        if (!Array.isArray(updateData.skills) || updateData.skills.length < 1 || updateData.skills.length > 5) {
-            res.status(400);
-            res.json({ message: "Skills must be an array with 1 to 5 skills." });
-            return;
-        }
     }
     // updating the user
     try {

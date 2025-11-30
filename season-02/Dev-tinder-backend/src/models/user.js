@@ -28,6 +28,11 @@ const userSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true,
+        validate(value) {
+            if (!validator.isStrongPassword(value)) {
+                throw new Error("Password is not strong enough");
+            }
+        }
     },
     age: {
         type: Number,
@@ -57,6 +62,12 @@ const userSchema = new mongoose.Schema({
     },
     skills: {
         type: [String],
+        // check if the skills array contains more than 1 skill and less than 5 skills
+        validate(value) {
+            if (value.length < 1 || value.length > 5) {
+                throw new Error("Skills must be an array with 1 to 5 skills.");
+            }
+        }
     },
 },
 {
