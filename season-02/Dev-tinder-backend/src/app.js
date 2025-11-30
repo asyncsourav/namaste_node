@@ -11,14 +11,15 @@ const bcrypt = require("bcrypt");
 const cookieParser = require("cookie-parser");
 const jwt = require("jsonwebtoken");
 
+
+
+
 // ------------------------------------ creating express server and middlewares ------------------------------------ //
 
-// creating a server
 const app = express();
 const port = 5000;
 
 // Authorization of the user as admin or not
-app.use("/admin", adminAuth);
 app.use("/user", userAuth);
 app.use(express.json()); // middleware to parse JSON request body
 app.use(cookieParser()); // middleware to parse cookies
@@ -162,7 +163,6 @@ app.get("/profile", async (req, res, next) => {
             res.status(200);
             res.json({ message: `User profile of ${user.firstName} ${user.lastName} fetched successfully `, user });
             console.log(`User profile for user ${user.firstName} ${user.lastName} fetched successfully...`);
-            console.log(`Your token is ${token}`);
         } 
         catch (error) { // if user not found with the ID
             res.status(500);
@@ -213,6 +213,7 @@ app.get("/feed", async (req, res, next) => {
         res.json({ message: "Error fetching user feed", error });
     }
 });
+
 
 
 

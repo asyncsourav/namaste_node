@@ -1,35 +1,34 @@
 
-// checking auth for admin 
-const adminAuth = (req, res, next) => {
-    console.log("Admin auth is getting checked....");
-    const token = "xyznwcue7q4c";
-    const isAuthorized = (token === "xyz");
+const jwt = require("jsonwebtoken");
+const User = require("../models/user").User;
 
-    if (!isAuthorized) {
-        res.status(401).send("unAuthorized requests from admin...");
-        console.log("not an authenticated admin...");
-    } else {
-        console.log("Authentication successful...");
-        next();
+
+// middleware functions for authentication and authorization
+const userAuth = async (req, res, next) => {
+    const token = req.cookies.token;
+    if (!token) {
+        res.status(401);
+        res.json({ message: "Unauthorized access - No token provided" });
+        return;
     }
-}
-
-// checking auth for user 
-const userAuth = (req, res, next) => {
-    console.log("user auth is getting checked....");
-    const token = "xyz";
-    const isAuthorized = (token === "xyz");
-
-    if (!isAuthorized) {
-        res.status(401).send("unAuthorized requests from user...");
-        console.log("user not an authenticated user...");
-    } else {
-        console.log("Authentication successful...");
-        next();
+    try { // verify the token
+        const decoded = jwt.verify(token, "your_jwt_secret_key");
+        const user = await User.findById(decoded.userId);
+        if (!user) {
+            res.status(401);
+            res.json({ message: "Unauthorized access - User not found" });
+            return;
+        }
+        req.user = user; // attach user to request object
+        next(); // proceed to the next middleware or route handler
+    } 
+    catch (error) { // if token is invalid or expired
+        res.status(401);
+        res.json({ message: "Unauthorized access - Invalid token" });
+        return;
     }
 }
 
 module.exports = {
-    adminAuth,
     userAuth,
 }
