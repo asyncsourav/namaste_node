@@ -1,5 +1,6 @@
 
-// importing the required modules
+// ------------------------------------ importing required modules ------------------------------------ //
+
 const express = require("express");
 const { connectDB } = require("./config/database");
 const { adminAuth } = require("./middlewares/auth");
@@ -8,6 +9,9 @@ const { User } = require("./models/user");
 const { validateSignupData } = require("./utils/validation");
 const bcrypt = require("bcrypt");
 const cookieParser = require("cookie-parser");
+const jwt = require("jsonwebtoken");
+
+// ------------------------------------ creating express server and middlewares ------------------------------------ //
 
 // creating a server
 const app = express();
@@ -131,13 +135,16 @@ app.post("/login", async (req, res, next) => {
             return;
         }
         // create a JWT token for the user
-        
-        // if login is successful, set a cookie
-        res.cookie();
-        res.status(200);
-        res.json({ message: "User logged in successfully", user });
+        const token = jwt.sign({ userId: user._id, emailID: user.emailID }, "your_jwt_secret_key", { expiresIn: "1h" });
+        console.log("Generated JWT Token:", token);
+  
+        res // setting the token in cookie
+        .cookie("token", token)
+        .status(200)
+        .json({ message: "User logged in successfully", user }); 
         console.log(`User with emailID ${emailID} logged in successfully...`);
-    } catch (error) {
+    } 
+    catch (error) {
         res.status(500);
         res.json({ message: "Error logging in user", error });
     }
@@ -145,7 +152,21 @@ app.post("/login", async (req, res, next) => {
 
 // get profile of logged in user
 app.get("/profile", async (req, res, next) => {
-
+    const cookies = req.cookies;
+    const token = cookies.token;
+    try {
+        const decoded = jwt.verify(token, "your_jwt_secret_key");
+        const userId = decoded.userId;
+        const user = await User.findById(userId);
+        res.status(200);
+        res.json({ message: "User profile fetched successfully", user });
+        console.log(`User profile for user ID ${userId} fetched successfully...`);
+        console.log(`Your token is ${token}`);
+    }
+    catch (error) {
+        res.status(401);
+        res.json({ message: "Unauthorized access", error });
+    }
 });
 
 // delete user by ID
