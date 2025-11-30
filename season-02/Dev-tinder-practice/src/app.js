@@ -136,7 +136,6 @@ app.post("/login", async (req, res, next) => {
         }
         // create a JWT token for the user
         const token = jwt.sign({ userId: user._id, emailID: user.emailID }, "your_jwt_secret_key", { expiresIn: "1h" } );
-        console.log("Generated JWT Token:", token);
   
         res // setting the token in cookie
         .cookie("token", token , { httpOnly: true, secure: false, maxAge: 3600000 })
@@ -156,6 +155,7 @@ app.get("/profile", userAuth, async (req, res, next) => {
         const user = req.user; // fetched from userAuth middleware
         res.status(200);
         res.json({ message: "User profile fetched successfully", user });
+        console.log(`User profile for ${user.firstName} ${user.lastName} fetched successfully...`);
     } catch (error) {
         res.status(500);
         res.json({ message: "Error fetching user profile" });
