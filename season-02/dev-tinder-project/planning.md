@@ -12,9 +12,9 @@ Most likely we are going to use the model view controller option that is most of
 ### 1. Creating user / login / logout
 
 we will create a (authRouter) for all the API under this group 
-- POST /signup 
-- POST /login
-- POST /logout
+- POST /auth/signup 
+- POST /auth/login
+- POST /auth/logout
 
 ---
 
@@ -23,8 +23,8 @@ we will create a (authRouter) for all the API under this group
 we will create a (profileRouter) for all the API under this group 
 - GET /profile/view
 - DELETE /profile/delete
-- PATCH /profile/edit
-- PATCH /profile/updatePassword
+- PUT /profile/edit
+- PUT /profile/updatePassword
 
 ---
 

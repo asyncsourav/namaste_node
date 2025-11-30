@@ -4,6 +4,8 @@ const express = require('express');
 const { userAuth } = require('../middlewares/auth');
 const { User } = require('../models/user');
 const { validateUpdateProfileData } = require('../utils/validation');
+const bcrypt = require('bcrypt');
+const { validatePassword } = require('../utils/validation');
 
 
 // Creating router instance 
@@ -52,6 +54,7 @@ profileRouter.delete("/delete", userAuth, async (req, res, next) => {
     try {
         await User.deleteOne({ _id: userId });
         res.status(200);
+        res.clearCookie("token");
         res.json({ message: "User deleted successfully" });
         console.log(`User with ID ${userId} deleted successfully...`);
     } catch (error) {
