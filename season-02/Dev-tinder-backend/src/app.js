@@ -20,7 +20,9 @@ app.use(express.json()); // middleware to parse JSON request body
 
 
 
-// routing the server (request handlers)
+// ------------------------------------ routing the server (request handlers) ------------------------------------ //
+
+// Signup API - POST /signup - to create a new user
 app.post("/signup", async (req, res, next) => {
 
     // validating the signup data
@@ -95,6 +97,33 @@ app.get("/user", async (req, res, next) => {
     }
 });
 
+// login user by emailID and password
+app.post("/login", async (req, res, next) => {
+    const { emailID, password } = req.body;
+    try {
+        const user = await User.findOne({ emailID: emailID });
+        if (!user) {
+            res.status(404);
+            res.json({ message: "User not found" });
+            console.log(`User with emailID ${emailID} not found...`);
+            return;
+        }
+        const isPasswordMatch = await bcrypt.compare(password, user.password);
+        if (!isPasswordMatch) {
+            res.status(401);
+            res.json({ message: "Invalid password" });
+            console.log(`Invalid password for user with emailID ${emailID}...`);
+            return;
+        }
+        res.status(200);
+        res.json({ message: "User logged in successfully", user });
+        console.log(`User with emailID ${emailID} logged in successfully...`);
+    } catch (error) {
+        res.status(500);
+        res.json({ message: "Error logging in user", error });
+    }
+});
+
 // delete user by ID
 app.delete("/user", async (req, res, next) => {
     const userId = req.body.userId;
@@ -119,7 +148,7 @@ app.delete("/user", async (req, res, next) => {
 app.patch ("/user/:userId", async (req, res, next) => {
     const userId = req.params?.userId;
     const updateData = req.body;
-    
+
     // encryt the password before saving to the database
     const { password } = req.body;
     const passwordhash = await bcrypt.hash(password, 10);
@@ -149,7 +178,7 @@ app.patch ("/user/:userId", async (req, res, next) => {
 
 
 
-// starting the server when database is connected
+// ------------------------------------ starting the server when database is connected ------------------------------------ //
 connectDB()
     .then(() => {
         console.log("Database connection established...");
