@@ -74,7 +74,6 @@ const validateSignupData = (req, res) => {
 }
 
 
-
 // validating the update profile data
 const validateUpdateProfileData = (updateData, res) => {
     const ALLOWED_UPDATES = [ "photoUrl", "about", "skills", "gender", "age" ];
@@ -88,7 +87,6 @@ const validateUpdateProfileData = (updateData, res) => {
     }
     return true;
 }
-
 
 
 // validating the strongness of password data
@@ -107,3 +105,4 @@ module.exports = {
     validateUpdateProfileData,
     validatePassword,
 };
+

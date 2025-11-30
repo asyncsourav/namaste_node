@@ -8,11 +8,8 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
 
-
 // creating router instance 
 const authRouter = express.Router();
-
-
 
 
 // Signup route - create a new user - POST /auth/signup
@@ -52,7 +49,6 @@ authRouter.post("/signup", async (req, res, next) => {
 });
 
 
-
 // login route - authenticate a user - POST /auth/login
 authRouter.post("/login", async (req, res, next) => {
     const { emailID, password } = req.body;
@@ -88,8 +84,6 @@ authRouter.post("/login", async (req, res, next) => {
 });
 
 
-
-
 // logout route - logout a user - POST /auth/logout
 authRouter.post("/logout", (req, res, next) => {
     res
@@ -100,9 +94,8 @@ authRouter.post("/logout", (req, res, next) => {
 });
 
 
-
-
 // exporting the router
 module.exports = {
     authRouter,
 }
+

@@ -10,8 +10,6 @@ const { validateUpdateProfileData } = require('../utils/validation');
 const profileRouter = express.Router();
 
 
-
-
 // get profile of logged in user - GET /profile/view
 profileRouter.get("/view", userAuth, async (req, res, next) => {
     try {
@@ -24,8 +22,6 @@ profileRouter.get("/view", userAuth, async (req, res, next) => {
         res.json({ message: "Error fetching user profile" });
     }
 });
-
-
 
 
 // update profile of logged in user - PUT /profile/update
@@ -50,8 +46,6 @@ profileRouter.put("/edit", userAuth, async (req, res, next) => {
 });
 
 
-
-
 // delete user by ID - DELETE /profile/delete
 profileRouter.delete("/delete", userAuth, async (req, res, next) => {
     const userId = req.user._id;
@@ -65,8 +59,6 @@ profileRouter.delete("/delete", userAuth, async (req, res, next) => {
         res.json({ message: "Error deleting user", error });
     }
 });
-
-
 
 
 // Update password of logged in user - PUT /profile/updatePassword
@@ -97,10 +89,8 @@ profileRouter.put("/updatePassword", userAuth, async (req, res, next) => {
 });
 
 
-
-
-
 // Exporting the router
 module.exports = { 
     profileRouter 
 };
+
