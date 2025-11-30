@@ -87,16 +87,7 @@ app.get("/user", async (req, res, next) => {
 
 
 // get profile of logged in user
-app.get("/profile", userAuth, async (req, res, next) => {
-    try {
-        const user = req.user; // fetched from userAuth middleware
-        res.status(200);
-        res.json({ message: "User profile fetched successfully", user });
-    } catch (error) {
-        res.status(500);
-        res.json({ message: "Error fetching user profile" });
-    }
-});
+
 
 // delete user by ID
 app.delete("/user", async (req, res, next) => {
