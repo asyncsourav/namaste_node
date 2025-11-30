@@ -12,7 +12,6 @@ Most likely we are going to use the model view controller option that is most of
 ### 1. Creating user / login / logout
 
 we will create a (authRouter) for all the API under this group 
-
 - POST /signup 
 - POST /login
 - POST /logout
@@ -22,7 +21,6 @@ we will create a (authRouter) for all the API under this group
 ### 2. view profile / edit / change pass
 
 we will create a (profileRouter) for all the API under this group 
-
 - GET /profile/view
 - PATCH /profile/edit
 - PATCH /profile/password
@@ -32,10 +30,8 @@ we will create a (profileRouter) for all the API under this group
 ### 3. accept / reject / interested / ignore
 
 we will create a (connectionRequestRouter) for all the API under this group 
-
 - POST /request/send/interested/:userId
 - POST /request/send/ignored/:userId
-
 - POST /request/review/accepted/:requestId
 - POST /request/review/rejected/:requestId
 
@@ -44,7 +40,6 @@ we will create a (connectionRequestRouter) for all the API under this group
 ### 4. connected people / requests recieved 
 
 we will create a (userRouter) for all the API under this group 
-
 - GET /user/connections
 - GET /user/requests
 - GET /user/feed

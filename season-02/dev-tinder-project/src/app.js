@@ -29,40 +29,7 @@ app.use(cookieParser()); // middleware to parse cookies
 // ------------------------------------ routing the server (request handlers) ------------------------------------ //
 
 // Signup API - POST /signup - to create a new user
-app.post("/signup", async (req, res, next) => {
 
-    // validating the signup data
-    if (!validateSignupData(req, res)) {
-        return;
-    }
-    // encryt the password before saving to the database
-    const { password } = req.body;
-    const passwordhash = await bcrypt.hash(password, 10);
-    req.body.password = passwordhash;
-
-    // creating a new instance of User model
-    const user = new User({
-        firstName: req.body.firstName || "", 
-        lastName: req.body.lastName || "",
-        emailID: req.body.emailID || "",
-        password: req.body.password || "",
-        age: req.body.age || 0,
-        gender: req.body.gender || "",
-        photoUrl: req.body.photoUrl || "",
-        about: req.body.about || "",
-        skills: req.body.skills || [],
-    });
-    // saving the user to the database
-    try {
-        await user.save();
-        res.status(201);
-        res.json({ message: "User signed up successfully", user });
-        console.log(`User ${user.firstName} ${user.lastName} signed up successfully...`);
-    } catch (error) {
-        res.status(500);
-        res.json({ message: "Error signing up user", error });
-    }
-});
 
 // update user by ID
 app.patch ("/user/:userId", async (req, res, next) => {
@@ -117,38 +84,7 @@ app.get("/user", async (req, res, next) => {
 });
 
 // login user by emailID and password
-app.post("/login", async (req, res, next) => {
-    const { emailID, password } = req.body;
-    try {
-        const user = await User.findOne({ emailID: emailID });
-        if (!user) {
-            res.status(404);
-            res.json({ message: "User not found" });
-            console.log(`User with emailID ${emailID} not found...`);
-            return;
-        }
-        const isPasswordMatch = await bcrypt.compare(password, user.password);
-        if (!isPasswordMatch) {
-            res.status(401);
-            res.json({ message: "Invalid password" });
-            console.log(`Invalid password for user with emailID ${emailID}...`);
-            return;
-        }
-        // create a JWT token for the user
-        const token = jwt.sign({ userId: user._id, emailID: user.emailID }, "your_jwt_secret_key", { expiresIn: "1h" });
-        console.log("Generated JWT Token:", token);
-  
-        res // setting the token in cookie
-        .cookie("token", token)
-        .status(200)
-        .json({ message: "User logged in successfully", user }); 
-        console.log(`User with emailID ${emailID} logged in successfully...`);
-    } 
-    catch (error) {
-        res.status(500);
-        res.json({ message: "Error logging in user", error });
-    }
-});
+
 
 // get profile of logged in user
 app.get("/profile", userAuth, async (req, res, next) => {
