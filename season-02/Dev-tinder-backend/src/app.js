@@ -3,7 +3,6 @@
 
 const express = require("express");
 const { connectDB } = require("./config/database");
-const { adminAuth } = require("./middlewares/auth");
 const { userAuth } = require("./middlewares/auth");
 const { User } = require("./models/user");
 const { validateSignupData } = require("./utils/validation");
@@ -152,26 +151,14 @@ app.post("/login", async (req, res, next) => {
 });
 
 // get profile of logged in user
-app.get("/profile", async (req, res, next) => {
-    const cookies = req.cookies;
-    const token = cookies.token;
-    try { // verify the token
-        const decoded = jwt.verify(token, "your_jwt_secret_key");
-        const userId = decoded.userId;
-        try {
-            const user = await User.findById(userId); // find the user by ID
-            res.status(200);
-            res.json({ message: `User profile of ${user.firstName} ${user.lastName} fetched successfully `, user });
-            console.log(`User profile for user ${user.firstName} ${user.lastName} fetched successfully...`);
-        } 
-        catch (error) { // if user not found with the ID
-            res.status(500);
-            res.json({ message: `No such user found with userId ${userId}`, error });
-        }
-    }
-    catch (error) { // if token is invalid or expired
-        res.status(401);
-        res.json({ message: "Unauthorized access"});
+app.get("/profile", userAuth, async (req, res, next) => {
+    try {
+        const user = req.user; // fetched from userAuth middleware
+        res.status(200);
+        res.json({ message: "User profile fetched successfully", user });
+    } catch (error) {
+        res.status(500);
+        res.json({ message: "Error fetching user profile", error });
     }
 });
 
