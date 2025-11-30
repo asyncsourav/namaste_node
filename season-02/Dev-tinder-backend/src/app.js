@@ -7,6 +7,7 @@ const { userAuth } = require("./middlewares/auth");
 const { User } = require("./models/user");
 const { validateSignupData } = require("./utils/validation");
 const bcrypt = require("bcrypt");
+const cookieParser = require("cookie-parser");
 
 // creating a server
 const app = express();
@@ -16,6 +17,7 @@ const port = 5000;
 app.use("/admin", adminAuth);
 app.use("/user", userAuth);
 app.use(express.json()); // middleware to parse JSON request body
+app.use(cookieParser()); // middleware to parse cookies
 
 
 
@@ -58,22 +60,35 @@ app.post("/signup", async (req, res, next) => {
     }
 });
 
-// Feed API - GET /feed - to get the list of all users from the database
-app.get("/feed", async (req, res, next) => {
+// update user by ID
+app.patch ("/user/:userId", async (req, res, next) => {
+    const userId = req.params?.userId;
+    const updateData = req.body;
+
+    // encryt the password before saving to the database
+    const { password } = req.body;
+    const passwordhash = await bcrypt.hash(password, 10);
+    req.body.password = passwordhash;
+
+    // allowed updates check
+    const ALLOWED_UPDATES = [ "photoUrl", "about", "skills", "gender", "age", "password" ];
+    const isUpdateAllowed = Object.keys(updateData).every((update) =>
+        ALLOWED_UPDATES.includes(update)
+    );
+    if (!isUpdateAllowed) {
+        res.status(400);
+        res.json({ message: "Invalid updates! Only photoUrl, about, skills, gender, age can be updated." });
+        return;
+    }
+    // updating the user
     try {
-        const users = await User.find({});
-        if (users.length > 0) {
-            res.status(200);
-            res.json({ message: "User feed fetched successfully", users });
-            console.log("User feed fetched successfully...");
-        } else {
-            res.status(404);
-            res.json({ message: "No users found in the feed" });
-            console.log("No users found in the feed...");
-        }
+        await User.updateOne({ _id: userId }, updateData, { runValidators: true });;
+        res.status(200);
+        res.json({ message: "User updated successfully", updateData });
+        console.log(`User with ID ${userId} updated successfully...`);
     } catch (error) {
-        res.status(500);
-        res.json({ message: "Error fetching user feed", error });
+        res.status(400);
+        res.json({ message: "Error updating user"+ error.message });
     }
 });
 
@@ -115,6 +130,10 @@ app.post("/login", async (req, res, next) => {
             console.log(`Invalid password for user with emailID ${emailID}...`);
             return;
         }
+        // create a JWT token for the user
+        
+        // if login is successful, set a cookie
+        res.cookie();
         res.status(200);
         res.json({ message: "User logged in successfully", user });
         console.log(`User with emailID ${emailID} logged in successfully...`);
@@ -122,6 +141,11 @@ app.post("/login", async (req, res, next) => {
         res.status(500);
         res.json({ message: "Error logging in user", error });
     }
+});
+
+// get profile of logged in user
+app.get("/profile", async (req, res, next) => {
+
 });
 
 // delete user by ID
@@ -144,35 +168,22 @@ app.delete("/user", async (req, res, next) => {
     }
 });
 
-// update user by ID
-app.patch ("/user/:userId", async (req, res, next) => {
-    const userId = req.params?.userId;
-    const updateData = req.body;
-
-    // encryt the password before saving to the database
-    const { password } = req.body;
-    const passwordhash = await bcrypt.hash(password, 10);
-    req.body.password = passwordhash;
-
-    // allowed updates check
-    const ALLOWED_UPDATES = [ "photoUrl", "about", "skills", "gender", "age", "password" ];
-    const isUpdateAllowed = Object.keys(updateData).every((update) =>
-        ALLOWED_UPDATES.includes(update)
-    );
-    if (!isUpdateAllowed) {
-        res.status(400);
-        res.json({ message: "Invalid updates! Only photoUrl, about, skills, gender, age can be updated." });
-        return;
-    }
-    // updating the user
+// Feed API - GET /feed - to get the list of all users from the database
+app.get("/feed", async (req, res, next) => {
     try {
-        await User.updateOne({ _id: userId }, updateData, { runValidators: true });;
-        res.status(200);
-        res.json({ message: "User updated successfully", updateData });
-        console.log(`User with ID ${userId} updated successfully...`);
+        const users = await User.find({});
+        if (users.length > 0) {
+            res.status(200);
+            res.json({ message: "User feed fetched successfully", users });
+            console.log("User feed fetched successfully...");
+        } else {
+            res.status(404);
+            res.json({ message: "No users found in the feed" });
+            console.log("No users found in the feed...");
+        }
     } catch (error) {
-        res.status(400);
-        res.json({ message: "Error updating user"+ error.message });
+        res.status(500);
+        res.json({ message: "Error fetching user feed", error });
     }
 });
 
