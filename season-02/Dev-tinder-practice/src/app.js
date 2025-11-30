@@ -135,11 +135,11 @@ app.post("/login", async (req, res, next) => {
             return;
         }
         // create a JWT token for the user
-        const token = jwt.sign({ userId: user._id, emailID: user.emailID }, "your_jwt_secret_key", { expiresIn: "1h" });
+        const token = jwt.sign({ userId: user._id, emailID: user.emailID }, "your_jwt_secret_key", { expiresIn: "1h" } );
         console.log("Generated JWT Token:", token);
   
         res // setting the token in cookie
-        .cookie("token", token)
+        .cookie("token", token , { httpOnly: true, secure: false, maxAge: 3600000 })
         .status(200)
         .json({ message: "User logged in successfully", user }); 
         console.log(`User with emailID ${emailID} logged in successfully...`);
