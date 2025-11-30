@@ -2,7 +2,6 @@
 const mongoose = require("mongoose");
 const validator =  require("validator");
 
-
 // we first create a user Schema that what would be inside the user part 
 const userSchema = new mongoose.Schema({
     firstName: {
