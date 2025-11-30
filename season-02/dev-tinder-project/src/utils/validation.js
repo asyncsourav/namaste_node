@@ -1,0 +1,78 @@
+
+const validate = require("validator");
+
+// Function to validate signup data
+const validateSignupData = (req, res) => {
+
+    // allowed fields check
+    const ALLOWED_FIELDS = [ "firstName", "lastName", "emailID", "password", "age", "gender", "photoUrl", "about", "skills" ];
+    const isValidOperation = Object.keys(req.body).every((field) =>
+        ALLOWED_FIELDS.includes(field)
+    );
+    if (!isValidOperation) {
+        res.status(400);
+        res.json({ message: "Invalid fields in request body!" });
+        return;
+    }
+
+    // destructing data from the request body
+    const { firstName, lastName, emailID, password, age, gender, photoUrl, about, skills } = req.body;
+
+    // validating each field
+    if (!firstName || firstName.length < 3) {
+        res.status(400);
+        res.json({ message: "First name is required and should be at least 3 characters long." });
+        return;
+    }
+    if (!lastName || lastName.length < 3) {
+        res.status(400);
+        res.json({ message: "Last name is required and should be at least 3 characters long." });
+        return;
+    }
+    if (!emailID || !validate.isEmail(emailID)) {
+        res.status(400);
+        res.json({ message: "A valid email ID is required." });
+        return;
+    }
+    if (!password || !validate.isStrongPassword(password)) {
+        res.status(400);
+        res.json({ message: "Password is not strong enough." });
+        return;
+    }
+    if (age && age < 18) {
+        res.status(400);
+        res.json({ message: "Age must be at least 18." });
+        return
+    }
+    if (gender) {
+        const allowedGenders = ["male", "female", "other"];
+        if (!allowedGenders.includes(gender.toLowerCase())) {
+            res.status(400);
+            res.json({ message: "Gender must be either male, female, or other." });
+            return;
+        }
+    }
+    if (photoUrl && !validate.isURL(photoUrl)) {
+        res.status(400);
+        res.json({ message: "Invalid URL for photoUrl." });
+        return;
+    }
+    if (about && about.length < 10) {
+        res.status(400);
+        res.json({ message: "About section should be at least 10 characters long." });
+        return;
+    }
+    if (skills) {
+        if (!Array.isArray(skills) || skills.length < 1 || skills.length > 5) {
+            res.status(400);
+            res.json({ message: "Skills must be an array with 1 to 5 skills." });
+            return;
+        }
+    }
+    // If all validations pass
+    return true;
+}
+
+module.exports = {
+    validateSignupData,
+};
