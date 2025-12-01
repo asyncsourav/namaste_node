@@ -26,6 +26,9 @@ const connectionRequestSchema = new mongoose.Schema({
     timestamps: true 
 });
 
+// Ensuring unique connection requests between two users
+connectionRequestSchema.index({ fromUserId: 1, toUserId: 1 }, { unique: true });
+
 // Creating the ConnectionRequest model
 const ConnectionRequest = mongoose.model("ConnectionRequest", connectionRequestSchema);
 
