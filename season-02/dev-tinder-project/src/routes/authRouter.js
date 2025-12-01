@@ -69,7 +69,7 @@ authRouter.post("/login", async (req, res, next) => {
         }
         // create a JWT token for the user
         const token = jwt.sign({ userId: user._id, emailID: user.emailID }, "your_jwt_secret_key", { expiresIn: "1h" });
-        console.log("Generated JWT Token:", token);
+        console.log("Generated JWT Token:");
   
         res // setting the token in cookie
         .cookie("token", token)

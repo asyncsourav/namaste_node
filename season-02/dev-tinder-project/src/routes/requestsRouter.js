@@ -49,7 +49,7 @@ requestsRouter.post("/send/:status/:toUserId", userAuth, async (req, res, next) 
         await newRequest.save();
         res.status(201);
         res.json({ message: "Connection request sent successfully", request: newRequest });
-        console.log(`Connection request from user ${fromUserId} to user ${toUserId} with status ${status} created successfully...`);
+        console.log(`Connection request from user ${req.user.firstName} to user ${toUser.firstName} with status ${status} created successfully...`);
     } catch (error) {
         res.status(500);
         res.json({ message: "Error sending connection request" });
