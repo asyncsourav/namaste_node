@@ -73,6 +73,9 @@ const userSchema = new mongoose.Schema({
     timestamps: true, // record createdAt time and updatedAt time fields
 });
 
+// create index for firstName and lastName combination to be unique
+userSchema.index({ firstName: 1, lastName: 1 }, { unique: true });
+
 // creating user models 
 const User = mongoose.model("User", userSchema);
 
