@@ -90,7 +90,7 @@ const validateUpdateProfileData = (updateData, res) => {
 
 
 // validating the strongness of password data
-validatePassword = (password, res) => {
+const validatePassword = (password, res) => {
     if (!validate.isStrongPassword(password)) {
         res.status(400);
         res.json({ message: "Password is not strong enough." });
