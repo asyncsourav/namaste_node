@@ -57,7 +57,7 @@ const validateSignupData = (req, res) => {
         res.json({ message: "Invalid URL for photoUrl." });
         return;
     }
-    if (about && about.length < 10) {
+    if (about && about.length < 20 && about.length > 0) {
         res.status(400);
         res.json({ message: "About section should be at least 10 characters long." });
         return;
