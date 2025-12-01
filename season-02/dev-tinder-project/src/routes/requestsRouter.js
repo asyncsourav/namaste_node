@@ -37,6 +37,12 @@ requestsRouter.post("/send/:status/:toUserId", userAuth, async (req, res, next) 
         return;
     }
     // checking if a request already exists between the two users
+    const reverseRequest = await ConnectionRequest.findOne({ fromUserId: toUserId, toUserId: fromUserId });
+    if (reverseRequest) {
+        res.status(400);
+        res.json({ message: "The user has already sent you a connection request. Please review it." });
+        return;
+    }   
     const existingRequest = await ConnectionRequest.findOne({ fromUserId, toUserId });
     if (existingRequest) {
         res.status(400);
@@ -53,6 +59,46 @@ requestsRouter.post("/send/:status/:toUserId", userAuth, async (req, res, next) 
     } catch (error) {
         res.status(500);
         res.json({ message: "Error sending connection request" });
+    }
+});
+
+
+// respond to connection request (accept and reject) - POST /request/review/:status/:fromUserId
+requestsRouter.post("/review/:status/:fromUserId", userAuth, async (req, res, next) => {
+    const toUserId = req.user._id;
+    const fromUserId = req.params.fromUserId;
+    const status = req.params.status;
+
+    // validating status
+    const allowedStatuses = ["accepted", "rejected"];
+    if (!allowedStatuses.includes(status)) {
+        res.status(400);
+        res.json({ message: "Status must be either accepted or rejected." });
+        return;
+    }
+    // checking if connection request exists
+    const existingRequest = await ConnectionRequest.findOne({ fromUserId, toUserId });
+    if (!existingRequest) {
+        res.status(404);
+        res.json({ message: "No connection request found from this user." });
+        return;
+    }
+    // preventing users from reviewing their own requests
+    if (fromUserId.toString() === toUserId.toString()) {
+        res.status(400);
+        res.json({ message: "You cannot review your own connection request." });
+        return;
+    }
+    // updating the connection request status
+    try {
+        existingRequest.status = status;
+        await existingRequest.save();
+        res.status(200);
+        res.json({ message: "Connection request reviewed successfully", request: existingRequest });
+        console.log(`Connection request from user ${await User.findById(fromUserId).firstName} to user ${req.user.firstName} updated to status ${status} successfully...`);
+    } catch (error) {
+        res.status(500);
+        res.json({ message: "Error reviewing connection request" });
     }
 });
 
