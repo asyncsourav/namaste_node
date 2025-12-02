@@ -96,12 +96,6 @@ requestsRouter.post("/review/:status/:fromUserId", userAuth, async (req, res, ne
         res.json({ message: "The user who sent the connection request does not exist." });
         return;
     }
-    // checking if the request is at interseted state only before reviewing
-    if (existingRequest.status !== "interested") {
-        res.status(400);
-        res.json({ message: "Only connection requests with status 'interested' can be reviewed." });
-        return;
-    }
     // preventing users from reviewing their own requests
     if (fromUserId.toString() === toUserId.toString()) {
         res.status(400);
@@ -114,7 +108,7 @@ requestsRouter.post("/review/:status/:fromUserId", userAuth, async (req, res, ne
         await existingRequest.save();
         res.status(200);
         res.json({ message: "Connection request reviewed successfully", request: existingRequest });
-        console.log(`Connection request from user ${await User.findById(fromUserId).firstName} to user ${req.user.firstName} updated to status ${status} successfully...`);
+        console.log(`Connection request from user ${User.findById(fromUserId).firstName} to user ${req.user.firstName} updated to status ${status} successfully...`);
     } catch (error) {
         res.status(500);
         res.json({ message: "Error reviewing connection request" });
