@@ -1,7 +1,5 @@
 # Namaste Node.js 🚀
 
-
-
 ---
 
 ## Overview
