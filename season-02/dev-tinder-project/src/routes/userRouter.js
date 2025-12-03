@@ -44,6 +44,34 @@ userRouter.get("/requests", userAuth, async (req, res, next) => {
 });
 
 
+
+// getting the feed of users excluding the logged in user - GET /user/feed
+userRouter.get("/feed", userAuth, async (req, res, next) => {
+    const userId = req.user._id;
+    try {
+        const users = await User.find({ _id: { $ne: userId } });
+        res.status(200);
+        res.json({ 
+            message: "User feed fetched successfully",
+            users: users.map(user => ({
+                _id: user._id,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                age: user.age,
+                about: user.about,
+                skills: user.skills,
+                photoUrl: user.photoUrl,
+            })),
+        });
+        console.log(`User feed for ${req.user.firstName} fetched successfully...`);
+    } catch (error) {
+        res.status(500);
+        res.json({ message: "Error fetching user feed", error: error.message });
+        console.error(`Error fetching user feed for ${req.user.firstName}:`, error);
+    }
+});
+
+
 // exporting the router
 module.exports = {
     userRouter
