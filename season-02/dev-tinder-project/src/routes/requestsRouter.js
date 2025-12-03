@@ -102,6 +102,12 @@ requestsRouter.post("/review/:status/:fromUserId", userAuth, async (req, res, ne
         res.json({ message: "You cannot review your own connection request." });
         return;
     }
+    // checking if the request is interested status
+    if (existingRequest.status !== "interested") {
+        res.status(400);
+        res.json({ message: "Only interested connection requests can be reviewed." });
+        return;
+    }
     // updating the connection request status
     try {
         existingRequest.status = status;
