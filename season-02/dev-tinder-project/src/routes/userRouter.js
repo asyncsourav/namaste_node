@@ -13,7 +13,7 @@ const userRouter = express.Router();
 userRouter.get("/requests", userAuth, async (req, res, next) => {
     const userId = req.user._id;
     try {
-        const requests = await ConnectionRequest.find({ toUserId: userId }).populate('fromUserId', 'firstName lastName email');
+        const requests = await ConnectionRequest.find({ toUserId: userId }).populate( "fromUserId",  "firstName lastName age gender about skills photoUrl" );
         // check if no requests found
         if (requests.length === 0) {
             res.status(200);
