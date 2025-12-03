@@ -9,6 +9,7 @@ const cookieParser = require("cookie-parser");
 const requestsRouter = require("./routes/requestsRouter").requestsRouter;
 const authRouter = require("./routes/authRouter").authRouter;
 const profileRouter = require("./routes/profileRouter").profileRouter;
+const userRouter = require("./routes/userRouter").userRouter;
 
 
 // creating express app instance
@@ -23,6 +24,7 @@ app.use(cookieParser()); // middleware to parse cookies
 app.use("/auth", authRouter);
 app.use("/profile", profileRouter);
 app.use("/request", requestsRouter);
+app.use("/user", userRouter);
 
 
 // starting the server and connecting to the database
