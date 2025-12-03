@@ -55,7 +55,7 @@ requestsRouter.post("/send/:status/:toUserId", userAuth, async (req, res, next) 
         await newRequest.save();
         res.status(201);
         res.json({ message: "Connection request sent successfully", request: newRequest });
-        console.log(`Connection request from user ${req.user.firstName} to user ${toUser.firstName} with status ${status} created successfully...`);
+        console.log(`${req.user.firstName} sent a connection request to ${toUser.firstName} successfully...`);
     } catch (error) {
         res.status(500);
         res.json({ message: "Error sending connection request" });
@@ -114,7 +114,7 @@ requestsRouter.post("/review/:status/:fromUserId", userAuth, async (req, res, ne
         await existingRequest.save();
         res.status(200);
         res.json({ message: "Connection request reviewed successfully", request: existingRequest });
-        console.log(`Connection request from user ${User.findById(fromUserId).firstName} to user ${req.user.firstName} updated to status ${status} successfully...`);
+        console.log(`${fromUser.firstName}'s connection request has been ${status} by ${req.user.firstName} successfully...`);
     } catch (error) {
         res.status(500);
         res.json({ message: "Error reviewing connection request" });
