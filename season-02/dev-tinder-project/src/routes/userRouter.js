@@ -91,24 +91,28 @@ userRouter.get("/connections", userAuth, async (req, res, next) => {
 
 
 
-// getting the feed of users excluding the logged in user - GET /user/feed
+// getting the feed of users excluding the logged in user and already connected users and users rejected or ignored - GET /user/feed
 userRouter.get("/feed", userAuth, async (req, res, next) => {
     const userId = req.user._id;
     try {
-        const users = await User.find({ _id: { $ne: userId } });
-        res.status(200);
-        res.json({ 
-            message: "User feed fetched successfully",
-            users: users.map(user => ({
-                _id: user._id,
-                firstName: user.firstName,
-                lastName: user.lastName,
-                age: user.age,
-                about: user.about,
-                skills: user.skills,
-                photoUrl: user.photoUrl,
-            })),
+        // getting the list of users already connected or rejected or ignored
+        const excludedRequests = await ConnectionRequest.find({
+            $or: [
+                { fromUserId: userId },
+                { toUserId: userId }
+            ]
         });
+        // setting up the excluded user ids set
+        const excludedUserIds = excludedRequests.reduce((ids, request) => {
+            ids.add(request.fromUserId.toString());
+            ids.add(request.toUserId.toString());
+            return ids;
+        }, new Set());
+        excludedUserIds.add(userId.toString()); // excluding the logged in user
+        // fetching the feed users
+        const feedUsers = await User.find({ _id: { $nin: Array.from(excludedUserIds) } });
+        res.status(200);
+        res.json({ message: "User feed fetched successfully", feed: feedUsers });
         console.log(`User feed for ${req.user.firstName} fetched successfully...`);
     } catch (error) {
         res.status(500);
