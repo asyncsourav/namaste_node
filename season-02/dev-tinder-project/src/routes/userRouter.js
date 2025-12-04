@@ -90,60 +90,80 @@ userRouter.get("/connections", userAuth, async (req, res, next) => {
 });
 
 
+// Getting the user feed and adding pagination  - GET /user/feed?page=1&limit=10
+userRouter.get("/feed", userAuth, async (req, res) => {
+  const userId = req.user._id;
 
-// getting the feed of users excluding the logged in user and already connected users and users rejected or ignored - GET /user/feed
-userRouter.get("/feed", userAuth, async (req, res, next) => {
-    const userId = req.user._id;
-    try {
-        // getting the list of users already connected or rejected or ignored
-        const excludedRequests = await ConnectionRequest.find({
-            $or: [
-                { fromUserId: userId },
-                { toUserId: userId }
-            ]
-        });
-        // setting up the excluded user ids set
-        const excludedUserIds = excludedRequests.reduce((ids, request) => {
-            ids.add(request.fromUserId.toString());
-            ids.add(request.toUserId.toString());
-            return ids;
-        }, new Set());
-        excludedUserIds.add(userId.toString()); // excluding the logged in user
-        
-        const feedUsers = await User.find({ _id: { $nin: Array.from(excludedUserIds) } }); // fetching the feed users
-        // check if no users found for feed
-        if (feedUsers.length === 0) {
-            res.status(200);
-            res.json({ message: "No users found for feed." });
-            console.log(`No users found for feed for ${req.user.firstName}...`);
-            return;
-        }
-        // sending only necessary fields in the feed
-        const feedUsersFiltered = feedUsers.map(user => ({
-            _id: user._id,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            age: user.age,
-            gender: user.gender,
-            about: user.about,
-            skills: user.skills,
-            photoUrl: user.photoUrl,
-        }));
-        try {
-            res.status(200);
-            res.json({ message: "User feed fetched successfully", feed: feedUsersFiltered });
-            console.log(`User feed for ${req.user.firstName} fetched successfully...`);
-        } catch (error) {
-            res.status(500);
-            res.json({ message: "Error fetching user feed", error: error.message });
-            console.error(`Error fetching user feed for ${req.user.firstName}:`, error);
-        }
-    } catch (error) {
-        res.status(500);
-        res.json({ message: "Error fetching user feed", error: error.message });
-        console.error(`Error fetching user feed for ${req.user.firstName}:`, error);
+  // read page & limit from query, with defaults
+  const page  = Math.max(parseInt(req.query.page)  || 1, 1);
+  const limit = Math.max(parseInt(req.query.limit) || 10, 1);
+  const skip  = (page - 1) * limit;
+
+  try {
+    // 1) find all requests involving the logged-in user
+    const excludedRequests = await ConnectionRequest.find({
+      $or: [{ fromUserId: userId }, { toUserId: userId }],
+    });
+
+    // 2) build excluded user id set (connected / ignored / rejected + self)
+    const excludedUserIds = excludedRequests.reduce((ids, request) => {
+      ids.add(request.fromUserId.toString());
+      ids.add(request.toUserId.toString());
+      return ids;
+    }, new Set());
+    excludedUserIds.add(userId.toString());
+
+    const excludedIdsArray = Array.from(excludedUserIds);
+
+    // 3) total count (for pagination metadata)
+    const totalUsers = await User.countDocuments({
+      _id: { $nin: excludedIdsArray },
+    });
+
+    // 4) fetch paginated feed users
+    const feedUsers = await User.find(
+      { _id: { $nin: excludedIdsArray } },
+      {
+        firstName: 1,
+        lastName: 1,
+        age: 1,
+        gender: 1,
+        about: 1,
+        skills: 1,
+        photoUrl: 1,
+      }
+    )
+      .skip(skip)
+      .limit(limit);
+
+    if (feedUsers.length === 0) {
+      return res.status(200).json({
+        message: "No users found for feed.",
+        feed: [],
+        page,
+        limit,
+        total: totalUsers,
+        totalPages: Math.ceil(totalUsers / limit),
+      });
     }
+
+    res.status(200).json({
+      message: "User feed fetched successfully",
+      feed: feedUsers,
+      page,
+      limit,
+      total: totalUsers,
+      totalPages: Math.ceil(totalUsers / limit),
+      hasNextPage: page * limit < totalUsers,
+    });
+  } catch (error) {
+    console.error(`Error fetching user feed for ${req.user.firstName}:`, error);
+    res
+      .status(500)
+      .json({ message: "Error fetching user feed", error: error.message });
+  }
 });
+
 
 
 // exporting the router
