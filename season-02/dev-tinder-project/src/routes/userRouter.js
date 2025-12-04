@@ -109,11 +109,35 @@ userRouter.get("/feed", userAuth, async (req, res, next) => {
             return ids;
         }, new Set());
         excludedUserIds.add(userId.toString()); // excluding the logged in user
-        // fetching the feed users
-        const feedUsers = await User.find({ _id: { $nin: Array.from(excludedUserIds) } });
-        res.status(200);
-        res.json({ message: "User feed fetched successfully", feed: feedUsers });
-        console.log(`User feed for ${req.user.firstName} fetched successfully...`);
+        
+        const feedUsers = await User.find({ _id: { $nin: Array.from(excludedUserIds) } }); // fetching the feed users
+        // check if no users found for feed
+        if (feedUsers.length === 0) {
+            res.status(200);
+            res.json({ message: "No users found for feed." });
+            console.log(`No users found for feed for ${req.user.firstName}...`);
+            return;
+        }
+        // sending only necessary fields in the feed
+        const feedUsersFiltered = feedUsers.map(user => ({
+            _id: user._id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            age: user.age,
+            gender: user.gender,
+            about: user.about,
+            skills: user.skills,
+            photoUrl: user.photoUrl,
+        }));
+        try {
+            res.status(200);
+            res.json({ message: "User feed fetched successfully", feed: feedUsersFiltered });
+            console.log(`User feed for ${req.user.firstName} fetched successfully...`);
+        } catch (error) {
+            res.status(500);
+            res.json({ message: "Error fetching user feed", error: error.message });
+            console.error(`Error fetching user feed for ${req.user.firstName}:`, error);
+        }
     } catch (error) {
         res.status(500);
         res.json({ message: "Error fetching user feed", error: error.message });
@@ -126,3 +150,4 @@ userRouter.get("/feed", userAuth, async (req, res, next) => {
 module.exports = {
     userRouter
 };
+
