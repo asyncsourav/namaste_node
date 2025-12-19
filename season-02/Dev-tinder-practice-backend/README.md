@@ -1,62 +1,128 @@
-# DevTinder Backend – Practice Repo
 
-This repo is a practice backend for the DevTinder app built while following the Namaste Node.js course. The goal here is not a production product, but a clean sandbox to learn how real-world backends handle authentication, validation, and database persistence.
+# DevTinder – Backend API
 
----
-
-## What this repo demonstrates
-
-- Building an Express REST API with a modular `src/` structure (routes, controllers, models, config, middlewares).
-- Connecting a Node.js server to MongoDB using Mongoose and working with schemas and models.
-- Handling full auth flow: signup, login, protected routes, JWT-based sessions stored in HTTP-only cookies.
-- Validating and sanitizing user input before it ever touches the database.
-- Hashing and safely storing user passwords instead of saving them in plain text.
+DevTinder is a backend service for a developer‑matching application. It provides secure user registration, authentication, profile management, and request workflows (interested, rejected, accepted) that power the main DevTinder UI.
 
 ---
 
-## Key npm packages and why they matter
+## Core capabilities
 
-- **express** – https://www.npmjs.com/package/express  
-  Express provides a minimal but powerful HTTP framework on top of Node’s core modules, giving clean routing, middleware support, and better request/response handling with far less boilerplate than bare Node servers.[web:57][web:63]
-
-- **mongoose** – https://www.npmjs.com/package/mongoose  
-  Mongoose adds an ODM layer on top of MongoDB so the app can define schemas, validation rules, and models in JavaScript, which improves data consistency and makes database operations more predictable and easier to maintain.[web:53][web:59]
-
-- **bcrypt** – https://www.npmjs.com/package/bcrypt  
-  bcrypt is used to hash passwords with a one‑way algorithm and salt, so even if the database is leaked, raw passwords are not exposed and brute‑force attacks become significantly harder.[web:45][web:46][web:55]
-
-- **jsonwebtoken** – https://www.npmjs.com/package/jsonwebtoken  
-  jsonwebtoken implements the JWT standard for issuing and verifying signed tokens, enabling stateless authentication where the server can trust the token’s payload without storing session data in memory or the database.[web:52][web:58][web:64]
-
-- **cookie-parser** – https://www.npmjs.com/package/cookie-parser  
-  cookie-parser automatically parses the `Cookie` header into `req.cookies` and supports signed cookies, which simplifies working with HTTP-only auth cookies and helps detect tampering on the client side.[web:50][web:56][web:62]
-
-- **validator** – https://www.npmjs.com/package/validator  
-  validator offers a rich set of helpers (email, URL, string sanitization, etc.) so request bodies can be strictly validated and cleaned before hitting business logic, reducing bugs and common security issues like malformed input or basic XSS vectors.[web:54][web:60]
+- JWT + HTTP‑only cookie based authentication with signup, login and logout flows.
+- Strong validation on every entry point (signup, profile edit, password update).
+- Opinionated profile model with skills, photo, about, gender and age fields.
+- Request system for sending interest / rejection and reviewing incoming requests.
+- Modular Express app structure designed for extension and production hardening.
 
 ---
 
-## How to run locally
+## High‑level architecture
+
+| Layer       | Responsibility                                                                 |
+|------------|---------------------------------------------------------------------------------|
+| `app.js`   | Bootstraps Express, applies JSON & cookie middlewares, mounts feature routers. |
+| `config/`  | Database connection and environment‑specific configuration.                     |
+| `models/`  | Mongoose schemas and models (e.g. `User`).                                     |
+| `routes/`  | HTTP routes grouped by domain: auth, profile, requests.                        |
+| `middlewares/` | Cross‑cutting concerns like `userAuth` (JWT verification).                 |
+| `utils/`   | Pure utility logic such as request validation.                                 |
+
+The API is designed so that the frontend can treat it as a clean REST service with predictable JSON responses.
+
+---
+
+## Data model – User
+
+The `User` model captures the core properties required for matching and profile discovery:
+
+- `firstName`, `lastName`: basic identity, with minimum length checks.
+- `emailID`: unique, normalized and validated email used as the primary login identifier.
+- `password`: hashed using bcrypt before persisting, never stored in plain text.
+- `age`, `gender`: basic demographics with type, range and allowed‑value validation.
+- `photoUrl`: profile image URL, validated for proper URL format.
+- `about`: free‑form bio with length constraints to avoid empty or spammy content.
+- `skills`: limited string array, enforcing a realistic skill list size for matching.
+
+The schema is backed by Mongoose with timestamps enabled, ensuring consistent created/updated metadata.
+
+---
+
+## Authentication and authorization
+
+Authentication is handled through a dedicated middleware and auth router:
+
+- **Signup** (`POST /auth/signup`)  
+  Validates the allowed fields and their formats, hashes the password, creates a `User` instance and persists it. Validation failures return clear 4xx responses.
+
+- **Login** (`POST /auth/login`)  
+  Looks up the user by email, compares the password using bcrypt, and on success issues a signed JWT containing the user identifier and email. The JWT is set in an HTTP‑only cookie named `token`.
+
+- **Logout** (`POST /auth/logout`)  
+  Clears the `token` cookie and returns a success response, allowing the frontend to reset client state.
+
+- **userAuth middleware**  
+  Reads the `token` cookie, verifies the JWT, fetches the corresponding user from the database, and attaches it to `req.user`. If verification fails or the user does not exist, the request is rejected with a 401 response.
+
+All profile and request routes use this middleware, so they are only accessible to authenticated users.
+
+---
+
+## Profile management API
+
+Mounted under `/profile`, these routes give authenticated users full control of their account:
+
+- `GET /profile/view` – Returns the current authenticated user’s profile.
+- `PUT /profile/edit` – Validates update payload, then applies allowed changes such as `photoUrl`, `about`, `skills`, `gender`, and `age` using Mongoose with `runValidators` enabled.
+- `DELETE /profile/delete` – Deletes the current user and clears the auth cookie.
+- `PUT /profile/updatePassword` – Verifies old password, validates new password strength, hashes it, and updates it in the database.
+
+Validation logic for signup, profile edit, and password updates is centralized in the `utils/validation.js` module so rules stay consistent across routes.
+
+---
+
+## Request workflow API
+
+The request router models the core “tinder‑style” interactions between users and can be extended later to persist full request entities:
+
+- `POST /request/send/interested/:userId` – Marks that the current user has expressed interest in `userId`.
+- `POST /request/send/rejected/:userId` – Marks that the current user has rejected `userId`.
+- `POST /request/review/accepted/:requestId` – Accepts an incoming request.
+- `POST /request/review/rejected/:requestId` – Rejects an incoming request.
+
+At this stage, the routes emit structured JSON responses and logs, and can be wired to a dedicated `Request` model or notification system without changing the public API.
+
+---
+
+## Running the backend locally
 
 - Install dependencies:
 
     npm install
 
-- Create a `.env` file with values like:
+- Configure environment:
+
+  Create a `.env` or config mechanism of your choice and supply:
 
     PORT=5000  
     MONGODB_URI=<your-mongodb-uri>  
     JWT_SECRET=<your-jwt-secret>  
-    NODE_ENV=development  
 
-- Start the app:
+  The `config/database.js` module is responsible for establishing the MongoDB connection.
 
-    # production-style  
-    npm start      # runs: node src/app.js  
+- Start the server:
 
-    # development (with nodemon)  
-    npm run dev    # runs: nodemon src/app.js  
+    npm start        # node src/app.js  
+    npm run dev      # nodemon src/app.js (if configured)  
 
-The main entry point is `src/app.js`, which wires together the database connection, middlewares, routes, and error handling for the DevTinder practice backend.
+On successful startup, the app connects to MongoDB and begins listening on the configured port for HTTP traffic.
 
 ---
+
+## Future evolution
+
+The backend is structured so that future iterations can add:
+
+- Persistent request and match models plus activity timelines.
+- Rate limiting, CORS configuration and security headers for production.
+- Role‑based authorization (admin / user) on sensitive endpoints.
+- Advanced search and filtering APIs for discovering compatible developers.
+- Integration tests around auth, profile and request flows to prevent regressions.

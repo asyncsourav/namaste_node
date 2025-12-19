@@ -1,127 +1,220 @@
-# DevTinder – Backend API
+# DevTinder Backend API
 
-DevTinder is a backend service for a developer‑matching application. It provides secure user registration, authentication, profile management, and request workflows (interested, rejected, accepted) that power the main DevTinder UI.
+A production‑style backend service for a developer‑matching platform, inspired by real networking products. This project focuses on **authentication, profile management, and user‑to‑user interaction workflows**, rather than simple CRUD endpoints.
 
----
-
-## Core capabilities
-
-- JWT + HTTP‑only cookie based authentication with signup, login and logout flows.
-- Strong validation on every entry point (signup, profile edit, password update).
-- Opinionated profile model with skills, photo, about, gender and age fields.
-- Request system for sending interest / rejection and reviewing incoming requests.
-- Modular Express app structure designed for extension and production hardening.
+The goal of this backend is to model how real applications manage users, secure access, and stateful relationships between users in a scalable and readable way.
 
 ---
 
-## High‑level architecture
+## Problem this backend solves
 
-| Layer       | Responsibility                                                                 |
-|------------|---------------------------------------------------------------------------------|
-| `app.js`   | Bootstraps Express, applies JSON & cookie middlewares, mounts feature routers. |
-| `config/`  | Database connection and environment‑specific configuration.                     |
-| `models/`  | Mongoose schemas and models (e.g. `User`).                                     |
-| `routes/`  | HTTP routes grouped by domain: auth, profile, requests.                        |
-| `middlewares/` | Cross‑cutting concerns like `userAuth` (JWT verification).                 |
-| `utils/`   | Pure utility logic such as request validation.                                 |
+Most beginner backends stop at authentication and basic CRUD. This project goes a step further by handling:
 
-The API is designed so that the frontend can treat it as a clean REST service with predictable JSON responses.
+* Secure user authentication
+* Controlled profile updates
+* Discovery feeds
+* Multi‑state connection requests between users
+* Authorization‑aware APIs that reflect real product behavior
 
----
-
-## Data model – User
-
-The `User` model captures the core properties required for matching and profile discovery:
-
-- `firstName`, `lastName`: basic identity, with minimum length checks.
-- `emailID`: unique, normalized and validated email used as the primary login identifier.
-- `password`: hashed using bcrypt before persisting, never stored in plain text.
-- `age`, `gender`: basic demographics with type, range and allowed‑value validation.
-- `photoUrl`: profile image URL, validated for proper URL format.
-- `about`: free‑form bio with length constraints to avoid empty or spammy content.
-- `skills`: limited string array, enforcing a realistic skill list size for matching.
-
-The schema is backed by Mongoose with timestamps enabled, ensuring consistent created/updated metadata.
+It is designed to be frontend‑agnostic and consumed as a clean REST API.
 
 ---
 
-## Authentication and authorization
+## Tech stack
 
-Authentication is handled through a dedicated middleware and auth router:
-
-- **Signup** (`POST /auth/signup`)  
-  Validates the allowed fields and their formats, hashes the password, creates a `User` instance and persists it. Validation failures return clear 4xx responses.
-
-- **Login** (`POST /auth/login`)  
-  Looks up the user by email, compares the password using bcrypt, and on success issues a signed JWT containing the user identifier and email. The JWT is set in an HTTP‑only cookie named `token`.
-
-- **Logout** (`POST /auth/logout`)  
-  Clears the `token` cookie and returns a success response, allowing the frontend to reset client state.
-
-- **userAuth middleware**  
-  Reads the `token` cookie, verifies the JWT, fetches the corresponding user from the database, and attaches it to `req.user`. If verification fails or the user does not exist, the request is rejected with a 401 response.
-
-All profile and request routes use this middleware, so they are only accessible to authenticated users.
+* **Node.js** – runtime environment
+* **Express.js** – HTTP server and routing
+* **MongoDB** – document database
+* **Mongoose** – schema modeling and validation
+* **JWT** – stateless authentication
+* **bcrypt** – password hashing
+* **HTTP‑only cookies** – secure token storage
 
 ---
 
-## Profile management API
+## Project structure
 
-Mounted under `/profile`, these routes give authenticated users full control of their account:
+```
+src/
+ ├─ config/            # Database connection and environment setup
+ │   └─ database.js
+ │
+ ├─ middlewares/       # Cross‑cutting concerns
+ │   └─ auth.js        # JWT authentication middleware
+ │
+ ├─ models/            # Mongoose schemas
+ │   ├─ user.js
+ │   └─ connectionRequest.js
+ │
+ ├─ routes/            # Domain‑based routing
+ │   ├─ authRouter.js
+ │   ├─ profileRouter.js
+ │   ├─ requestsRouter.js
+ │   └─ userRouter.js
+ │
+ ├─ utils/             # Pure utility and validation logic
+ │   └─ validation.js
+ │
+ └─ app.js             # Express app bootstrap
+```
 
-- `GET /profile/view` – Returns the current authenticated user’s profile.
-- `PUT /profile/edit` – Validates update payload, then applies allowed changes such as `photoUrl`, `about`, `skills`, `gender`, and `age` using Mongoose with `runValidators` enabled.
-- `DELETE /profile/delete` – Deletes the current user and clears the auth cookie.
-- `PUT /profile/updatePassword` – Verifies old password, validates new password strength, hashes it, and updates it in the database.
-
-Validation logic for signup, profile edit, and password updates is centralized in the `utils/validation.js` module so rules stay consistent across routes.
-
----
-
-## Request workflow API
-
-The request router models the core “tinder‑style” interactions between users and can be extended later to persist full request entities:
-
-- `POST /request/send/interested/:userId` – Marks that the current user has expressed interest in `userId`.
-- `POST /request/send/rejected/:userId` – Marks that the current user has rejected `userId`.
-- `POST /request/review/accepted/:requestId` – Accepts an incoming request.
-- `POST /request/review/rejected/:requestId` – Rejects an incoming request.
-
-At this stage, the routes emit structured JSON responses and logs, and can be wired to a dedicated `Request` model or notification system without changing the public API.
-
----
-
-## Running the backend locally
-
-- Install dependencies:
-
-    npm install
-
-- Configure environment:
-
-  Create a `.env` or config mechanism of your choice and supply:
-
-    PORT=5000  
-    MONGODB_URI=<your-mongodb-uri>  
-    JWT_SECRET=<your-jwt-secret>  
-
-  The `config/database.js` module is responsible for establishing the MongoDB connection.
-
-- Start the server:
-
-    npm start        # node src/app.js  
-    npm run dev      # nodemon src/app.js (if configured)  
-
-On successful startup, the app connects to MongoDB and begins listening on the configured port for HTTP traffic.
+This separation keeps routing, business rules, and data models isolated, making the codebase easier to extend and refactor.
 
 ---
 
-## Future evolution
+## Core features
 
-The backend is structured so that future iterations can add:
+### Authentication & authorization
 
-- Persistent request and match models plus activity timelines.
-- Rate limiting, CORS configuration and security headers for production.
-- Role‑based authorization (admin / user) on sensitive endpoints.
-- Advanced search and filtering APIs for discovering compatible developers.
-- Integration tests around auth, profile and request flows to prevent regressions.
+* User signup, login, and logout
+* Passwords hashed using bcrypt before storage
+* JWT issued on login and stored in an HTTP‑only cookie
+* Central `userAuth` middleware protects private routes
+* Authenticated user is attached to `req.user` for downstream logic
+
+---
+
+### User profile management
+
+Authenticated users can:
+
+* View their profile
+* Edit allowed fields (bio, skills, photo, age, gender)
+* Update password with old‑password verification
+* Delete their account
+
+Validation rules are centralized to ensure consistency across routes and prevent unintended updates.
+
+---
+
+### Connection & request workflow
+
+The backend models real user interaction states instead of simple flags:
+
+* Send interest to another user
+* Ignore or reject a user
+* Accept or reject incoming requests
+* View pending requests
+* View connected users
+* Generate a discovery feed
+
+This workflow mimics real networking platforms where relationships evolve through explicit actions rather than instant connections.
+
+---
+
+## Data modeling
+
+### User model (high‑level)
+
+* `firstName`, `lastName` – identity with length validation
+* `emailID` – unique, normalized login identifier
+* `password` – hashed, never stored in plain text
+* `age`, `gender` – constrained demographic fields
+* `photoUrl` – validated profile image URL
+* `about` – short bio with length limits
+* `skills` – controlled array to avoid unbounded data
+
+Mongoose timestamps are enabled to track creation and update events automatically.
+
+---
+
+### Connection request model
+
+Represents stateful interactions between users, enabling:
+
+* One‑to‑one request tracking
+* Explicit request states (interested, accepted, rejected, ignored)
+* Future extensibility for notifications and analytics
+
+---
+
+## API overview
+
+### Auth routes
+
+* `POST /auth/signup` – create a new user
+* `POST /auth/login` – authenticate user and issue JWT
+* `POST /auth/logout` – clear authentication cookie
+
+### Profile routes (protected)
+
+* `GET /profile/view`
+* `PUT /profile/edit`
+* `PUT /profile/editPassword`
+* `DELETE /profile/delete`
+
+### Request routes (protected)
+
+* `POST /request/interested/:userId`
+* `POST /request/ignored/:userId`
+* `POST /request/accepted/:requestId`
+* `POST /request/rejected/:requestId`
+
+### User routes (protected)
+
+* `GET /user/feed`
+* `GET /user/requests`
+* `GET /user/connections`
+
+All protected routes require a valid JWT and fail fast with clear authorization errors.
+
+---
+
+## Running the project locally
+
+### 1. Install dependencies
+
+```
+npm install
+```
+
+### 2. Environment variables
+
+Create a `.env` file and provide:
+
+```
+PORT=5000
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_secret_key
+```
+
+### 3. Start the server
+
+```
+npm start
+```
+
+The server connects to MongoDB and listens on the configured port.
+
+---
+
+## Design decisions (interview‑friendly)
+
+* **JWT + HTTP‑only cookies** for security against XSS
+* **Middleware‑driven auth** to keep routes clean
+* **Domain‑based routing** instead of flat route files
+* **Centralized validation** to avoid rule duplication
+* **State‑based request handling** to model real user behavior
+
+These choices prioritize clarity, extensibility, and real‑world applicability over shortcuts.
+
+---
+
+## Future improvements
+
+* Controller and service layers for thinner routes
+* Pagination and filtering on feed endpoints
+* Global error‑handling middleware
+* Role‑based access control
+* Rate limiting and security headers
+* Automated tests for auth and request flows
+* Frontend integration using React
+
+---
+
+## Status
+
+Backend complete and stable. Frontend integration planned as the next phase.
+
+This project represents a transition from learning backend concepts to building systems that resemble real production workflows.
+
