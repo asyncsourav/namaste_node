@@ -1,10 +1,21 @@
 import React, { useState } from "react";
+import axios from "axios";
 
 export function Login() {
-  const [emailId, setEmailId] = useState("");
-  const [password, setPassword] = useState("");
+  const [emailId, setEmailId] = useState("sourav1976@gmail.com");
+  const [password, setPassword] = useState("SecurePass_123");
 
-  
+  const handleLogin = async () => {
+    try {
+      const res = await axios.post("http://localhost:5000/auth/login", {
+        emailId: emailId,
+        password: password,
+      });
+    } catch (err) {
+      res.error(err);
+      console.log(err);
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-base-100 px-4">
@@ -38,7 +49,9 @@ export function Login() {
             />
           </div>
 
-          <button className="btn btn-neutral w-full mt-2">Login</button>
+          <button className="btn btn-neutral w-full mt-2" onClick={handleLogin}>
+            Login
+          </button>
         </form>
 
         <div className="divider">OR</div>
