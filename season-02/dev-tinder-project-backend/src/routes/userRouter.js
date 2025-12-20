@@ -168,7 +168,7 @@ userRouter.get("/feed", userAuth, async (req, res) => {
 
 
 // Deleting the user's particular connection -> DELETE /user/connections/:userId
-userRouter.delete("/connections/:userId", userAuth, async (req, res) => {
+userRouter.delete("/deleteconnections/:userId", userAuth, async (req, res) => {
   const loggedInUserId = req.user._id;
   const { userId } = req.params;
 

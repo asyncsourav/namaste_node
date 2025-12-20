@@ -51,6 +51,7 @@ console.log("  GET /profile/view");
 console.log("  PUT /profile/edit");
 console.log("  DELETE /profile/delete");
 console.log("  PUT /profile/updatePassword");
+console.log("  DELETE /user/deleteconnection/:id");
 
 // Catch-all route for undefined routes
 app.use((req, res) => {

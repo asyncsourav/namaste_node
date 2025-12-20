@@ -28,7 +28,9 @@ export default function ConnectionCard({ user }) {
             <h2 className="card-title">
               {user?.firstName} {user?.lastName}
             </h2>
-            {user?.age && <p className="text-base-content/70">Age: {user.age}</p>}
+            {user?.age && (
+              <p className="text-base-content/70">Age: {user.age}</p>
+            )}
             {user?.gender && (
               <p className="text-base-content/70 capitalize">
                 Gender: {user.gender}
@@ -56,10 +58,14 @@ export default function ConnectionCard({ user }) {
                 </div>
               ))}
             </div>
+
+            {/* delete connection Section */}
+            <div className="flex justify-end ">
+              <button className="btn btn-outline btn-error">Delete</button>
+            </div>
           </div>
         )}
       </div>
     </div>
   );
 }
-
