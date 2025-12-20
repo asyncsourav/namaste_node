@@ -3,6 +3,7 @@
 const express = require("express");
 const { connectDB } = require("./config/database");
 const cookieParser = require("cookie-parser");
+const cors = require("cors");
 
 
 // importing routers
@@ -18,6 +19,10 @@ const port = 5000;
 
 app.use(express.json()); // middleware to parse JSON request body
 app.use(cookieParser()); // middleware to parse cookies
+app.use(cors({
+    origin: ["http://localhost:5173", "http://localhost:3000", "http://localhost:5174"], // Allow requests from frontend
+    credentials: true // Allow cookies to be sent
+})); // middleware to handle CORS
 
 
 // defining routes
