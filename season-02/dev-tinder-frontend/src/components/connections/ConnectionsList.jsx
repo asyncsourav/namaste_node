@@ -71,7 +71,7 @@ export default function ConnectionsList() {
   // Show loading state
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center px-4">
         <span className="loading loading-spinner loading-lg"></span>
       </div>
     );
@@ -80,8 +80,8 @@ export default function ConnectionsList() {
   // Show error state
   if (error && connections.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="alert alert-info max-w-md">
+      <div className="min-h-screen flex items-center justify-center px-3 sm:px-4">
+        <div className="alert alert-info max-w-md w-full">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -102,14 +102,16 @@ export default function ConnectionsList() {
   }
 
   return (
-    <div className="min-h-screen bg-base-100 py-8 px-4">
+    <div className="min-h-screen bg-base-100 py-4 sm:py-8 px-3 sm:px-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
-        <h1 className="text-3xl font-bold mb-6">My Connections</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-center sm:text-left">
+          My Connections
+        </h1>
 
         {/* Connections List */}
         {connections.length > 0 ? (
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {connections.map((user) => (
               <ConnectionCard
                 key={user._id}
