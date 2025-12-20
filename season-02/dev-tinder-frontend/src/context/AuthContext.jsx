@@ -32,6 +32,7 @@ export const AuthProvider = ({ children }) => {
   /**
    * Function to check if user is authenticated by fetching profile
    * Called on component mount and when user logs in
+   * Silently handles 401 errors (expected when user is not logged in)
    */
   const checkAuth = async () => {
     try {
@@ -42,8 +43,27 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
       }
     } catch (error) {
-      // If profile fetch fails, user is not authenticated
-      setUser(null);
+      // Silently handle authentication errors (401, 404, network errors)
+      // These are expected when user is not logged in
+      // We don't log these errors to avoid console spam
+      if (error.response) {
+        // Server responded with error status (401, 404, etc.)
+        if (error.response.status === 401 || error.response.status === 404) {
+          // User is not authenticated - this is normal, don't log
+          setUser(null);
+        } else {
+          // Other server errors - only log unexpected errors
+          console.error("Unexpected auth error:", error.response.status);
+          setUser(null);
+        }
+      } else {
+        // Network error or CORS error - only log if it's not a connection refused
+        // Connection refused means server isn't running, which is fine during development
+        if (error.code !== 'ERR_NETWORK' && error.code !== 'ECONNREFUSED') {
+          console.error("Network error checking auth:", error.message);
+        }
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }
@@ -55,6 +75,8 @@ export const AuthProvider = ({ children }) => {
    */
   const login = (userData) => {
     setUser(userData);
+    // Set flag to indicate user has logged in
+    localStorage.setItem('hasLoggedIn', 'true');
   };
 
   /**
@@ -68,12 +90,25 @@ export const AuthProvider = ({ children }) => {
       console.error("Logout error:", error);
     } finally {
       setUser(null);
+      // Clear the login flag
+      localStorage.removeItem('hasLoggedIn');
     }
   };
 
   // Check authentication status when component mounts
+  // Only check if we have a flag indicating a previous login attempt
   useEffect(() => {
-    checkAuth();
+    // Check if there's a flag indicating user might be logged in
+    // This prevents unnecessary API calls when user hasn't logged in yet
+    const hasLoggedInBefore = localStorage.getItem('hasLoggedIn');
+    
+    if (hasLoggedInBefore === 'true') {
+      // User has logged in before, check if session is still valid
+      checkAuth();
+    } else {
+      // User hasn't logged in, skip auth check
+      setLoading(false);
+    }
   }, []);
 
   // Context value containing user state and auth functions

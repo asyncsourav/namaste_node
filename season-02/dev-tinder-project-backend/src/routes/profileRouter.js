@@ -54,7 +54,11 @@ profileRouter.delete("/delete", userAuth, async (req, res, next) => {
     try {
         await User.deleteOne({ _id: userId });
         res.status(200);
-        res.clearCookie("token");
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: false,
+            sameSite: "lax"
+        });
         res.json({ message: "User deleted successfully" });
         console.log(`User with ID ${userId} deleted successfully...`);
     } catch (error) {

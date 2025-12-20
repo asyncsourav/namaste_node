@@ -38,6 +38,17 @@ authRouter.post("/signup", async (req, res, next) => {
     });
     // saving the user to the database
     try {
+        // create a JWT token for the user
+        const token = jwt.sign({ userId: user._id, emailID: user.emailID }, "your_jwt_secret_key", { expiresIn: "1h" });
+        console.log("Generated JWT Token:");
+  
+        res // setting the token in cookie with CORS-friendly settings
+        .cookie("token", token, {
+            httpOnly: true,
+            secure: false, // Set to false for localhost, true for HTTPS in production
+            sameSite: "lax", // Allows cookies to be sent with cross-site requests
+            maxAge: 3600000 // 1 hour in milliseconds
+        })
         await user.save();
         res.status(201);
         res.json({ message: "User signed up successfully", user });
@@ -71,8 +82,13 @@ authRouter.post("/login", async (req, res, next) => {
         const token = jwt.sign({ userId: user._id, emailID: user.emailID }, "your_jwt_secret_key", { expiresIn: "1h" });
         console.log("Generated JWT Token:");
   
-        res // setting the token in cookie
-        .cookie("token", token)
+        res // setting the token in cookie with CORS-friendly settings
+        .cookie("token", token, {
+            httpOnly: true,
+            secure: false, // Set to false for localhost, true for HTTPS in production
+            sameSite: "lax", // Allows cookies to be sent with cross-site requests
+            maxAge: 3600000 // 1 hour in milliseconds
+        })
         .status(200)
         .json({ message: "User logged in successfully", user }); 
         console.log(`User with emailID ${emailID} logged in successfully...`);
@@ -87,7 +103,11 @@ authRouter.post("/login", async (req, res, next) => {
 // logout route - logout a user - POST /auth/logout
 authRouter.post("/logout", (req, res, next) => {
     res
-    .clearCookie("token")
+    .clearCookie("token", {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax"
+    })
     .status(200)
     .json({ message: "User logged out successfully" });
     console.log("User logged out successfully...");

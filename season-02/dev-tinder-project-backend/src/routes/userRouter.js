@@ -90,6 +90,7 @@ userRouter.get("/connections", userAuth, async (req, res, next) => {
 });
 
 
+
 // Getting the user feed and adding pagination  - GET /user/feed?page=1&limit=10
 userRouter.get("/feed", userAuth, async (req, res) => {
   const userId = req.user._id;
@@ -161,6 +162,48 @@ userRouter.get("/feed", userAuth, async (req, res) => {
     res
       .status(500)
       .json({ message: "Error fetching user feed", error: error.message });
+  }
+});
+
+
+
+// Deleting the user's particular connection -> DELETE /user/connections/:userId
+userRouter.delete("/connections/:userId", userAuth, async (req, res) => {
+  const loggedInUserId = req.user._id;
+  const { userId } = req.params;
+
+  // if there is no user Id to be deleted 
+  if (!userId) {
+    return res.status(400).json({ message: "User ID is required" });
+  }
+
+  try {
+    // find accepted connection between both users
+    const connection = await ConnectionRequest.findOne({
+      status: "accepted",
+      $or: [
+        { fromUserId: loggedInUserId, toUserId: userId },
+        { fromUserId: userId, toUserId: loggedInUserId },
+      ],
+    });
+    // if both the users are not in connection of one another
+    if (!connection) {
+      return res
+        .status(404)
+        .json({ message: "No active connection found" });
+    }
+    // deleting the connection between two users 
+    await ConnectionRequest.deleteOne({ _id: connection._id });
+    return res.status(200).json({
+      message: "Connection deleted successfully",
+    });
+  } 
+  catch (error) {
+    console.error("Error deleting connection:", error);
+    return res.status(500).json({
+      message: "Error deleting connection",
+      error: error.message,
+    });
   }
 });
 

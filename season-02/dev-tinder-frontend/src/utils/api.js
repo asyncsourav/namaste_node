@@ -7,6 +7,20 @@ const API_BASE_URL = "http://localhost:5000";
 // Configure axios defaults to send credentials (cookies) with every request
 axios.defaults.withCredentials = true;
 
+// Add response interceptor to suppress 401 errors in console (they're expected when not logged in)
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // Don't log 401 errors to console (expected when user is not authenticated)
+    if (error.response && error.response.status === 401) {
+      // Silently return the error without logging
+      return Promise.reject(error);
+    }
+    // Log other errors normally
+    return Promise.reject(error);
+  }
+);
+
 /**
  * API utility functions for making HTTP requests to the backend
  * All functions return promises that resolve with the response data

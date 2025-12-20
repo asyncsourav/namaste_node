@@ -177,7 +177,7 @@ export default function Signup() {
               />
               <label className="label">
                 <span className="label-text-alt">
-                  Must be strong (min 8 chars, uppercase, lowercase, number, symbol)
+                  Must be strong 
                 </span>
               </label>
             </div>
