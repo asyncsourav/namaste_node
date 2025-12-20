@@ -72,5 +72,4 @@ App.jsx | Body.jsx | NavBar.jsx | Footer.jsx | index.css | main.jsx
 
 ![Architecture](https://via.placeholder.com/1000x400.png?text=Frontend+Architecture)
 
-## 9) License
-ISC (see root).
+## Thank You for Visiting 

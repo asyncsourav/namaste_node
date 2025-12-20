@@ -1,16 +1,16 @@
 # DevTinder Backend API (Production Ready)
 
-Backend for the DevTinder networking platform. It delivers secure auth, profile management, a stateful connection workflow, and paginated discovery feeds — built with clean routing, validation, and middleware-driven security.
+Backend for the DevTinder networking platform. It delivers secure auth, profile management, a stateful connection workflow, and paginated discovery feeds — built with clean routing, validation, and middleware-driven security. The goal is to mirror production patterns you’d discuss in interviews: cookie-based JWT sessions, centralized validation, explicit request states, and pagination that excludes previously actioned users.
 
 ![API Overview](https://via.placeholder.com/1200x500.png?text=DevTinder+Backend+API+Flow)
 
 ## 1) Highlights
-1. **JWT + HTTP-only cookies** for session security.
-2. **User profiles** with validated edits, password updates, and deletion.
-3. **Connection lifecycle** (interested, ignored, accepted, rejected) with audit-friendly flows.
-4. **Discovery feed** that excludes self, prior interactions, and accepted/rejected users.
-5. **Consistent validation** for signup, profile updates, and password strength.
-6. **Deployment-ready** with clear env vars and CORS settings.
+1. **JWT + HTTP-only cookies** for secure, browser-friendly sessions.
+2. **User profiles** with validated edits, password updates, and deletion (with cookie clear).
+3. **Connection lifecycle** (interested, ignored, accepted, rejected) with guardrails against duplicates and self-targeting.
+4. **Discovery feed** that excludes self, any prior interaction, and accepted/rejected users; supports pagination metadata.
+5. **Consistent validation** (email, strong passwords, skill count, gender domain) centralized in utils.
+6. **Deployment-ready**: env-driven config, CORS with credentials, and HTTPS-friendly cookie posture.
 
 ## 2) Tech Stack
 - Node.js 20+, Express 5
@@ -91,5 +91,4 @@ All protected routes require `Authorization` via the JWT cookie; `userAuth` midd
 - Soft deletes and audit logs
 - Notification/webhook layer for request events
 
-## 10) License
-ISC (see root).
+## Thank You for Visiting 
