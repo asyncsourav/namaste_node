@@ -168,6 +168,18 @@ export const getConnections = async () => {
   return response.data;
 };
 
+/**
+ * Delete a connection with another user
+ * @param {string} userId - ID of the user to delete connection with
+ * @returns {Promise} Promise that resolves with the delete response
+ */
+export const deleteConnection = async (userId) => {
+  const response = await axios.delete(
+    `${API_BASE_URL}/user/deleteconnections/${userId}`
+  );
+  return response.data;
+};
+
 // Exporting axios instance for custom requests if needed
 export default axios;
 

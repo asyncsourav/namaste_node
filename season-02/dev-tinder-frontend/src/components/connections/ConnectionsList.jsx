@@ -1,6 +1,6 @@
 // Importing required modules
 import React, { useState, useEffect } from "react";
-import { getConnections } from "../../utils/api";
+import { getConnections, deleteConnection } from "../../utils/api";
 import ConnectionCard from "./ConnectionCard";
 
 /**
@@ -36,6 +36,30 @@ export default function ConnectionsList() {
       setConnections([]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  /**
+   * Handle deleting a connection
+   * @param {string} userId - ID of the user to delete connection with
+   */
+  const handleDeleteConnection = async (userId) => {
+    // Confirm deletion
+    if (!window.confirm("Are you sure you want to delete this connection?")) {
+      return;
+    }
+
+    try {
+      await deleteConnection(userId);
+      // Remove the deleted connection from the list
+      setConnections((prevConnections) =>
+        prevConnections.filter((user) => user._id !== userId)
+      );
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+          "Failed to delete connection. Please try again."
+      );
     }
   };
 
@@ -87,7 +111,11 @@ export default function ConnectionsList() {
         {connections.length > 0 ? (
           <div className="space-y-6">
             {connections.map((user) => (
-              <ConnectionCard key={user._id} user={user} />
+              <ConnectionCard
+                key={user._id}
+                user={user}
+                onDelete={handleDeleteConnection}
+              />
             ))}
           </div>
         ) : (

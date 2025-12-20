@@ -6,8 +6,9 @@ import React from "react";
  * Shows user information for accepted connections
  * @param {Object} props - Component props
  * @param {Object} props.user - User object containing user data
+ * @param {Function} props.onDelete - Function to call when delete button is clicked
  */
-export default function ConnectionCard({ user }) {
+export default function ConnectionCard({ user, onDelete }) {
   return (
     <div className="card bg-base-200 shadow-xl">
       <div className="card-body">
@@ -58,13 +59,18 @@ export default function ConnectionCard({ user }) {
                 </div>
               ))}
             </div>
-
-            {/* delete connection Section */}
-            <div className="flex justify-end ">
-              <button className="btn btn-outline btn-error">Delete</button>
-            </div>
           </div>
         )}
+
+        {/* Delete Connection Section */}
+        <div className="card-actions justify-end mt-4">
+          <button
+            className="btn btn-outline btn-error"
+            onClick={() => onDelete && onDelete(user._id)}
+          >
+            Delete Connection
+          </button>
+        </div>
       </div>
     </div>
   );
