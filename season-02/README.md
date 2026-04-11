@@ -6,6 +6,8 @@ A full-stack developer networking application built from scratch. Think Tinder, 
 
 This is a complete MERN-like stack application (minus the R - using Express instead of React Native for now). The backend handles authentication, connection management, and feed algorithms, while the frontend provides an intuitive interface for users to discover and connect with other developers.
 
+
+
 **What makes this different:**
 - Cookie-based JWT authentication (no localStorage security risks)
 - Stateful connection workflow (interested → accepted/rejected → connected)
